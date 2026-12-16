@@ -16,7 +16,7 @@ const config: Config = {
           "SFMono-Regular",
           "monospace",
         ],
-        display: ["var(--font-display)", "Georgia", "serif"],
+        display: ["Cinzel", "Georgia", "serif"],
       },
     },
   },
