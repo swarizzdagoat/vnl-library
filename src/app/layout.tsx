@@ -14,8 +14,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: process.env.NEXT_PUBLIC_LIBRARY_NAME || "VNL LIBRARY",
-  description:
-    "Real-time hostel library seat management and study session tracker.",
+  description: "Real-time hostel library seat management and study session tracker.",
 };
 
 export const viewport: Viewport = {
