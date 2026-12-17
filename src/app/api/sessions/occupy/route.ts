@@ -18,8 +18,10 @@ export async function POST(request: Request) {
     const limit = checkRateLimit(`occupy:${ip}`, 15, 60_000);
     if (!limit.allowed) {
       return NextResponse.json(
-        { error: `Too many requests. Try again in ${limit.retryAfterSeconds}s.` },
-        { status: 429 }
+        {
+          error: `Too many requests. Try again in ${limit.retryAfterSeconds}s.`,
+        },
+        { status: 429 },
       );
     }
 
@@ -28,12 +30,38 @@ export async function POST(request: Request) {
     const parsedRoll = rollNumberSchema.safeParse(body?.rollNumber);
 
     if (!parsedSeatId.success) {
-      return NextResponse.json({ error: "Invalid seat selected." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid seat selected." },
+        { status: 400 },
+      );
     }
     if (!parsedRoll.success) {
       return NextResponse.json(
-        { error: parsedRoll.error.issues[0]?.message || "Invalid roll number." },
-        { status: 400 }
+        {
+          error: parsedRoll.error.issues[0]?.message || "Invalid roll number.",
+        },
+        { status: 400 },
+      );
+    }
+
+    const normalizedRoll = parsedRoll.data.toUpperCase();
+    const service = createServiceRoleClient();
+
+    // Explicit Flaw 1 guard: reject if this roll number already has an active desk
+    const { data: existingRollSession } = await service
+      .from("sessions")
+      .select("seat_number_snapshot")
+      .ilike("student_roll_snapshot", normalizedRoll)
+      .in("status", ["WORKING", "ON_BREAK"])
+      .maybeSingle();
+
+    if (existingRollSession) {
+      return NextResponse.json(
+        {
+          error: `Roll number ${normalizedRoll} is already checked In at Seat ${existingRollSession.seat_number_snapshot}. Please exit that desk first.`,
+          code: "ALREADY_ACTIVE_SESSION",
+        },
+        { status: 409 },
       );
     }
 
@@ -46,10 +74,9 @@ export async function POST(request: Request) {
     const recoveryTokenHash = sha256Hex(rawSessionToken);
     const recoveryCode = generateRecoveryCode();
 
-    const service = createServiceRoleClient();
     const { data, error } = await service.rpc("occupy_seat_atomic", {
       p_seat_id: parsedSeatId.data,
-      p_roll_number: parsedRoll.data.toUpperCase(),
+      p_roll_number: normalizedRoll,
       p_recovery_token_hash: recoveryTokenHash,
       p_recovery_code: recoveryCode,
       p_device_fingerprint_hash: deviceFingerprintHash,
@@ -57,8 +84,8 @@ export async function POST(request: Request) {
 
     if (error) {
       return NextResponse.json(
-        { error: "Unable to occupy seat right now. Please try again." },
-        { status: 500 }
+        { error: "Unable to check In right now. Please try again." },
+        { status: 500 },
       );
     }
 
@@ -83,8 +110,8 @@ export async function POST(request: Request) {
             ? 404
             : 400;
       return NextResponse.json(
-        { error: result.message || "Could not occupy seat.", code: result.error },
-        { status }
+        { error: result.message || "Could not check In.", code: result.error },
+        { status },
       );
     }
 
@@ -119,7 +146,7 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json(
       { error: "Invalid request or database unavailable." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

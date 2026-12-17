@@ -53,6 +53,11 @@ export interface SessionRecord {
   created_at: string;
   updated_at: string;
   breaks?: BreakRecord[];
+  student_profile?: {
+    phone: string | null;
+    education: string | null;
+    room_number: string | null;
+  } | null;
 }
 
 export interface AdminUserRecord {

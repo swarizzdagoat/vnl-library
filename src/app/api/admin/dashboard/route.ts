@@ -12,7 +12,6 @@ export async function GET() {
 
   const service = createServiceRoleClient();
 
-  // Trigger server-side overdue check on dashboard load
   await service.rpc("detect_overdue_breaks");
 
   const [
@@ -28,7 +27,7 @@ export async function GET() {
       .order("seat_number", { ascending: true }),
     service
       .from("sessions")
-      .select("*, breaks(*)")
+      .select("*, breaks(*), students(phone, education, room_number)")
       .in("status", ["WORKING", "ON_BREAK"]),
     service
       .from("notifications")
@@ -45,14 +44,36 @@ export async function GET() {
   if (seatsErr || sessErr || notifErr || actErr) {
     return NextResponse.json(
       { error: "Failed to load admin dashboard data." },
-      { status: 500 }
+      { status: 500 },
     );
   }
+
+  const mappedSessions = (activeSessions ?? []).map((s) => {
+    const rawStudent = (
+      s as {
+        students?: {
+          phone?: string | null;
+          education?: string | null;
+          room_number?: string | null;
+        } | null;
+      }
+    ).students;
+    return {
+      ...s,
+      student_profile: rawStudent
+        ? {
+            phone: rawStudent.phone ?? null,
+            education: rawStudent.education ?? null,
+            room_number: rawStudent.room_number ?? null,
+          }
+        : null,
+    };
+  });
 
   return NextResponse.json({
     admin: auth.admin,
     seats: seats ?? [],
-    activeSessions: activeSessions ?? [],
+    activeSessions: mappedSessions,
     notifications: notifications ?? [],
     recentActions: recentActions ?? [],
     serverNow: new Date().toISOString(),
