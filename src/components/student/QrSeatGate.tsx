@@ -88,8 +88,8 @@ export function QrSeatGate({
         return;
       }
       setVerifiedStudent({
-        roll_number: data.student.roll_number,
-        full_name: data.student.full_name,
+        roll_number: data.rollNumber,
+        full_name: data.fullName,
       });
     } catch {
       setErrorMsg("Network error while checking roll number.");
