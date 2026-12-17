@@ -26,7 +26,7 @@ export async function GET() {
     const { data: session, error } = await service
       .from("sessions")
       .select(
-        "id, seat_id, seat_number_snapshot, student_name_snapshot, status, recovery_code, started_at, ended_at, total_session_seconds, total_working_seconds, total_break_seconds, break_count, has_overdue_break, ended_by, admin_termination_reason, breaks(id, session_id, started_at, ended_at, duration_seconds, is_overdue, overdue_at)"
+        "id, seat_id, seat_number_snapshot, student_roll_snapshot, student_name_snapshot, status, recovery_code, started_at, ended_at, total_session_seconds, total_working_seconds, total_break_seconds, break_count, has_overdue_break, ended_by, admin_termination_reason, breaks(id, session_id, started_at, ended_at, duration_seconds, is_overdue, overdue_at)"
       )
       .eq("recovery_token_hash", tokenHash)
       .maybeSingle();

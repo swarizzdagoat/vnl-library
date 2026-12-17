@@ -2,14 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  AlertCircle,
-  CheckCircle2,
-  Coffee,
-  LogOut,
-  Play,
-  Search,
-} from "lucide-react";
+import { AlertCircle, CheckCircle2, Coffee, LogOut, Play, Search } from "lucide-react";
 import { computeSessionDurations, formatStopwatch } from "@/lib/time";
 import type { SeatRecord, SessionRecord } from "@/types/database";
 
@@ -45,7 +38,7 @@ export function QrSeatGate({
       const seatsData = await seatsRes.json();
       const allSeats: SeatRecord[] = seatsData.seats ?? [];
       const found = allSeats.find(
-        (s) => s.seat_number.toLowerCase() === seatNumber.trim().toLowerCase(),
+        (s) => s.seat_number.toLowerCase() === seatNumber.trim().toLowerCase()
       );
       setSeat(found ?? null);
 
@@ -53,7 +46,12 @@ export function QrSeatGate({
       if (currData.serverNow) {
         setClockOffsetMs(new Date(currData.serverNow).getTime() - Date.now());
       }
-      setSession(currData.session ?? null);
+      const currSess: SessionRecord | null = currData.session ?? null;
+      if (currSess && (currSess.status === "WORKING" || currSess.status === "ON_BREAK")) {
+        setSession(currSess);
+      } else {
+        setSession(null);
+      }
     } catch {
       setErrorMsg("Unable to connect right now. Please refresh.");
     } finally {
@@ -125,11 +123,14 @@ export function QrSeatGate({
   };
 
   const handleBreakToggle = async (action: "start" | "end") => {
+    if (!session) return;
     setSubmitting(true);
     setErrorMsg(null);
     try {
       const res = await fetch(`/api/sessions/break/${action}`, {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId: session.id }),
       });
       if (!res.ok) {
         const data = await res.json();
@@ -142,10 +143,15 @@ export function QrSeatGate({
   };
 
   const handleExit = async () => {
+    if (!session) return;
     setSubmitting(true);
     setErrorMsg(null);
     try {
-      const res = await fetch("/api/sessions/end", { method: "POST" });
+      const res = await fetch("/api/sessions/end", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId: session.id }),
+      });
       if (!res.ok) {
         const data = await res.json();
         setErrorMsg(data.error || "Could not exit session.");
@@ -174,7 +180,6 @@ export function QrSeatGate({
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#f6f5f2] px-4 py-8">
       <div className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 shadow-xl">
-        {/* Header with MVPM Logo */}
         <div className="mb-6 flex flex-col items-center text-center">
           <img
             src="/mvpm-logo.png"
@@ -197,11 +202,8 @@ export function QrSeatGate({
         )}
 
         {loading ? (
-          <p className="py-8 text-center text-sm text-slate-500">
-            Loading desk...
-          </p>
+          <p className="py-8 text-center text-sm text-slate-500">Loading desk...</p>
         ) : session ? (
-          /* Active Student Session Controls (In / Break / Exit) */
           <div className="space-y-4">
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center">
               <span
@@ -217,25 +219,20 @@ export function QrSeatGate({
                 {session.student_name_snapshot}
               </p>
               <p className="font-mono text-xs text-slate-500">
-                Seat {session.seat_number_snapshot} Â· Roll{" "}
-                {session.student_roll_snapshot}
+                Seat {session.seat_number_snapshot} · Roll {session.student_roll_snapshot}
               </p>
             </div>
 
             {durations && (
               <div className="grid grid-cols-2 gap-2.5 text-center">
                 <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3">
-                  <p className="text-[10px] font-bold uppercase text-emerald-700">
-                    In Time
-                  </p>
+                  <p className="text-[10px] font-bold uppercase text-emerald-700">In Time</p>
                   <p className="mt-1 font-mono text-sm font-extrabold text-emerald-950">
                     {formatStopwatch(durations.workingSeconds)}
                   </p>
                 </div>
                 <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3">
-                  <p className="text-[10px] font-bold uppercase text-amber-700">
-                    Break Time
-                  </p>
+                  <p className="text-[10px] font-bold uppercase text-amber-700">Break Time</p>
                   <p className="mt-1 font-mono text-sm font-extrabold text-amber-950">
                     {formatStopwatch(durations.totalBreakSeconds)}
                   </p>
@@ -283,11 +280,9 @@ export function QrSeatGate({
           </p>
         ) : seat.status !== "EMPTY" ? (
           <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center text-sm text-amber-900">
-            Seat <strong>{seat.seat_number}</strong> is currently occupied.
-            Please scan an empty desk QR code.
+            Seat <strong>{seat.seat_number}</strong> is currently occupied. Please scan an empty desk QR code.
           </div>
         ) : (
-          /* Strict Check-In Only Form (NO Cancel / NO escape to normal portal) */
           <div className="space-y-4">
             <form onSubmit={handleLookup} className="space-y-3">
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
