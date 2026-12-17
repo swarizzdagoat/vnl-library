@@ -163,6 +163,34 @@ export function QrSeatGate({
     }
   };
 
+  const handleResume = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!seat || !rollInput.trim()) return;
+    setSubmitting(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch("/api/sessions/resume", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          seatNumber: seat.seat_number,
+          rollNumber: rollInput.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error || "Could not resume session.");
+        return;
+      }
+      setRollInput("");
+      await loadState();
+    } catch {
+      setErrorMsg("Unable to resume session right now.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const nowMs = tickNowMs + clockOffsetMs;
   let durations = null;
   if (session) {
@@ -279,8 +307,28 @@ export function QrSeatGate({
             Seat {seatNumber} was not found.
           </p>
         ) : seat.status !== "EMPTY" ? (
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center text-sm text-amber-900">
-            Seat <strong>{seat.seat_number}</strong> is currently occupied. Please scan an empty desk QR code.
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-center text-xs text-amber-900">
+              Seat <strong>{seat.seat_number}</strong> is currently occupied. If this is your desk, enter your Roll Number to resume your session.
+            </div>
+            <form onSubmit={handleResume} className="space-y-3">
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={rollInput}
+                  onChange={(e) => setRollInput(e.target.value)}
+                  placeholder="Your Roll No."
+                  className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 font-mono text-sm font-semibold text-slate-900 outline-none focus:border-orange-500"
+                />
+                <button
+                  type="submit"
+                  disabled={submitting || !rollInput.trim()}
+                  className="inline-flex shrink-0 items-center rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+                >
+                  {submitting ? "..." : "Resume"}
+                </button>
+              </div>
+            </form>
           </div>
         ) : (
           <div className="space-y-4">
