@@ -219,7 +219,7 @@ export function QrSeatGate({
                 {session.student_name_snapshot}
               </p>
               <p className="font-mono text-xs text-slate-500">
-                Seat {session.seat_number_snapshot} · Roll {session.student_roll_snapshot}
+                Seat {session.seat_number_snapshot} - Roll {session.student_roll_snapshot}
               </p>
             </div>
 
