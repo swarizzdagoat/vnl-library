@@ -1,4 +1,4 @@
-import { StudentPortal } from "@/components/student/StudentPortal";
+import { QrSeatGate } from "@/components/student/QrSeatGate";
 
 export default async function SeatQrPage({
   params,
@@ -6,13 +6,12 @@ export default async function SeatQrPage({
   params: Promise<{ seatNumber: string }>;
 }) {
   const { seatNumber } = await params;
-  const libraryName =
-    process.env.NEXT_PUBLIC_LIBRARY_NAME || "Hostel Central Library";
+  const libraryName = process.env.NEXT_PUBLIC_LIBRARY_NAME || "VNL LIBRARY";
 
   return (
-    <StudentPortal
+    <QrSeatGate
       libraryName={libraryName}
-      initialSeatNumber={decodeURIComponent(seatNumber)}
+      seatNumber={decodeURIComponent(seatNumber)}
     />
   );
 }
