@@ -133,8 +133,12 @@ export function StudentPortal({
         setMode("ACTIVE_SESSION");
         return true;
       }
+
       if (data.session && data.session.status === "ADMIN_TERMINATED") {
         setActiveSession(null);
+        setBreakStep(0);
+        setEndStep(0);
+        setMode("SEAT_GRID");
         setErrorMsg(
           `Your previous session on Seat ${data.session.seat_number_snapshot} was ended by an administrator${
             data.session.admin_termination_reason
@@ -142,7 +146,19 @@ export function StudentPortal({
               : "."
           }`,
         );
+        return false;
       }
+
+      // If this device had an active session that ended or moved to another device:
+      setActiveSession((prev) => {
+        if (prev) {
+          setBreakStep(0);
+          setEndStep(0);
+          setMode("SEAT_GRID");
+          setErrorMsg("Your session has ended or was moved to another device.");
+        }
+        return null;
+      });
       return false;
     } catch {
       setIsOffline(true);
@@ -211,6 +227,7 @@ export function StudentPortal({
         { event: "*", schema: "public", table: "seats" },
         () => {
           fetchSeats();
+          if (mode === "ACTIVE_SESSION") fetchCurrentSession();
         },
       )
       .subscribe();
@@ -218,7 +235,7 @@ export function StudentPortal({
     const pollId = setInterval(() => {
       if (mode === "SEAT_GRID") fetchSeats();
       if (mode === "ACTIVE_SESSION") fetchCurrentSession();
-    }, 15_000);
+    }, 10_000);
 
     return () => {
       clearInterval(pollId);
@@ -310,7 +327,9 @@ export function StudentPortal({
       });
       const data = await res.json();
       if (!res.ok) {
+        setBreakStep(0);
         setErrorMsg(data.error || "Failed to start break.");
+        await fetchCurrentSession();
         return;
       }
       setBreakStep(0);
@@ -335,6 +354,7 @@ export function StudentPortal({
       const data = await res.json();
       if (!res.ok) {
         setErrorMsg(data.error || "Failed to resume session.");
+        await fetchCurrentSession();
         return;
       }
       await fetchCurrentSession();
@@ -357,7 +377,9 @@ export function StudentPortal({
       });
       const data = await res.json();
       if (!res.ok) {
+        setEndStep(0);
         setErrorMsg(data.error || "Failed to end session.");
+        await fetchCurrentSession();
         return;
       }
       setEndStep(0);
