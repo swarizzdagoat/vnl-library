@@ -21,8 +21,8 @@ export async function GET() {
         row.roll_number
           ? sendWebPush(service, row.roll_number, {
               title: "Session Auto-Exited",
-              body: Your Seat  session ended automatically after the 15-minute grace period.,
-              url: row.seat_number ? /seat/ : "/",
+              body: `Your Seat ${row.seat_number || ""} session ended automatically after the 15-minute grace period.`,
+              url: row.seat_number ? `/seat/${encodeURIComponent(row.seat_number)}` : "/",
             })
           : Promise.resolve()
       )
