@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { requireActiveAdmin } from "@/lib/admin-auth";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
+import { TakshashilaSplash } from "@/components/ui/TakshashilaSplash";
 
 export const dynamic = "force-dynamic";
 
@@ -11,14 +12,17 @@ export default async function AdminPage() {
   }
 
   const libraryName =
-    process.env.NEXT_PUBLIC_LIBRARY_NAME || "Hostel Central Library";
+    process.env.NEXT_PUBLIC_LIBRARY_NAME || "VNL Vidyarthi Bhavan";
   const studentPortalUrl =
     process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
   return (
-    <AdminDashboard
-      libraryName={libraryName}
-      studentPortalUrl={studentPortalUrl}
-    />
+    <>
+      <TakshashilaSplash />
+      <AdminDashboard
+        libraryName={libraryName}
+        studentPortalUrl={studentPortalUrl}
+      />
+    </>
   );
 }

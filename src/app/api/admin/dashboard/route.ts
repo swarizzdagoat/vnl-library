@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireActiveAdmin } from "@/lib/admin-auth";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
+import { sendWebPush } from "@/lib/web-push";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,20 @@ export async function GET() {
   const service = createServiceRoleClient();
 
   await service.rpc("detect_overdue_breaks");
+  const { data: autoExited } = await service.rpc("auto_exit_expired_breaks");
+  if (Array.isArray(autoExited) && autoExited.length > 0) {
+    await Promise.all(
+      autoExited.map((row: { roll_number?: string; seat_number?: string }) =>
+        row.roll_number
+          ? sendWebPush(service, row.roll_number, {
+              title: "Session Auto-Exited",
+              body: Your Seat  session ended automatically after the 15-minute grace period.,
+              url: row.seat_number ? /seat/ : "/",
+            })
+          : Promise.resolve()
+      )
+    );
+  }
 
   const [
     { data: seats, error: seatsErr },

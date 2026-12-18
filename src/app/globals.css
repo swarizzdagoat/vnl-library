@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -9,6 +9,77 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply bg-[#f6f5f2] text-slate-900 antialiased;
   }
+  .dark body {
+    @apply bg-slate-950 text-slate-100;
+  }
+}
+
+.font-devanagari {
+  font-family: 'Noto Serif Devanagari', serif;
+}
+
+@keyframes takshWordIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+    letter-spacing: 0.08em;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    letter-spacing: 0.02em;
+  }
+}
+
+@keyframes takshLineGrow {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes takshSubIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes takshOverlayOut {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.animate-taksh-word {
+  animation: takshWordIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-taksh-line {
+  transform-origin: center;
+  animation: takshLineGrow 0.7s 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  opacity: 0;
+}
+
+.animate-taksh-sub {
+  animation: takshSubIn 0.65s 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  opacity: 0;
+}
+
+.animate-taksh-out {
+  animation: takshOverlayOut 0.5s 1.65s ease-out forwards;
 }

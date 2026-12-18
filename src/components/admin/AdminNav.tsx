@@ -24,18 +24,15 @@ function formatClock24IST(date: Date) {
 }
 
 export function AdminNav({
-  libraryName,
   adminEmail,
 }: {
-  libraryName: string;
+  libraryName?: string;
   adminEmail?: string;
 }) {
   const pathname = usePathname();
   const router = useRouter();
   const [darkMode, setDarkMode] = useState(false);
-  const [clockText, setClockText] = useState(() =>
-    formatClock24IST(new Date()),
-  );
+  const [clockText, setClockText] = useState(() => formatClock24IST(new Date()));
 
   useEffect(() => {
     const saved = localStorage.getItem("vnl_admin_theme");
@@ -65,24 +62,29 @@ export function AdminNav({
     router.refresh();
   };
 
-  const initials = adminEmail ? adminEmail.slice(0, 2).toUpperCase() : "AD";
+  const initials = adminEmail
+    ? adminEmail.slice(0, 2).toUpperCase()
+    : "AD";
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-[#f6f5f2]/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-2.5">
         <div className="flex items-center gap-5">
           <Link href="/admin" className="flex items-center gap-3">
             <img
               src="/mvpm-emblem.png"
               alt="MVPM Logo"
-              className="h-9 w-9 object-contain"
+              className="h-11 w-11 shrink-0 object-contain"
             />
-            <div className="leading-tight">
-              <h1 className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                {libraryName}
+            <div className="flex flex-col leading-none">
+              <h1 className="font-devanagari text-xl font-bold tracking-wide text-slate-900 dark:text-amber-50">
+                तक्षशिला
               </h1>
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                VN Lahoti Hostel · MVPM
+              <p className="mt-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                VNL Vidyarthi Bhavan
+              </p>
+              <p className="mt-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                VN Lahoti Vidyarthi Bhavan
               </p>
             </div>
           </Link>
@@ -114,13 +116,11 @@ export function AdminNav({
         </div>
 
         <div className="flex items-center gap-2.5">
-          {/* Live 24-hour clock with seconds (Admin only) */}
           <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-mono text-xs font-bold tracking-wider text-slate-800 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
             <Clock className="h-3.5 w-3.5 text-orange-600 dark:text-orange-400" />
             {clockText}
           </div>
 
-          {/* Sun / Moon Dark Mode Switch */}
           <button
             type="button"
             onClick={toggleTheme}
@@ -128,14 +128,9 @@ export function AdminNav({
             title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
             className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-amber-300 dark:hover:bg-slate-800"
           >
-            {darkMode ? (
-              <Sun className="h-4 w-4" />
-            ) : (
-              <Moon className="h-4 w-4" />
-            )}
+            {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
 
-          {/* Admin Initials Badge */}
           <div
             title={adminEmail || "Admin"}
             className="hidden h-8 w-8 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white dark:bg-orange-600 sm:flex"

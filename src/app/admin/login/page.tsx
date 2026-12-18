@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { TakshashilaSplash } from "@/components/ui/TakshashilaSplash";
 import { useRouter } from "next/navigation";
 import { Lock, ShieldCheck } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
@@ -46,7 +47,9 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-100 px-4">
+    <>
+      <TakshashilaSplash />
+      <div className="flex min-h-screen items-center justify-center bg-slate-100 px-4">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900 text-white">
@@ -105,5 +108,6 @@ export default function AdminLoginPage() {
         </form>
       </div>
     </div>
+    </>
   );
 }

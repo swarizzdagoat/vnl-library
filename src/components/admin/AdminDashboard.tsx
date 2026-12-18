@@ -37,6 +37,8 @@ import {
 } from "@/lib/time";
 import { generateAllSeatQrPdf } from "@/lib/pdf/seat-qr-pdf";
 import { AdminNav } from "@/components/admin/AdminNav";
+import { AdminAssignSeatButton } from "@/components/admin/AdminAssignSeatButton";
+import { AdminSendNoticeButton } from "@/components/admin/AdminSendNoticeButton";
 import { LibraryFloorPlan } from "@/components/admin/LibraryFloorPlan";
 import type {
   AdminActionRecord,
@@ -390,6 +392,10 @@ export function AdminDashboard({
   return (
     <div className="min-h-screen bg-[#f6f5f2] text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
       <AdminNav libraryName={libraryName} adminEmail={admin?.email} />
+      <div className="mx-auto flex max-w-7xl justify-end gap-2 px-4 pt-3">
+        <AdminSendNoticeButton activeSessions={activeSessions} onSent={loadDashboard} />
+        <AdminAssignSeatButton seats={seats} onAssigned={loadDashboard} />
+      </div>
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6">
         {errorMsg && (
