@@ -41,7 +41,7 @@ export function TakshashilaSplash({ subtitle = "VN Lahoti Vidyarthi Bhavan" }: {
         {subtitle}
       </p>
 
-      <p className="animate-taksh-sub absolute bottom-8 text-[11px] font-medium tracking-[0.18em] text-slate-400 dark:text-slate-500">
+      <p className="animate-taksh-sub absolute bottom-8 text-xs font-medium tracking-[0.2em] text-slate-500 dark:text-slate-400 sm:text-sm">
         made by swarizz
       </p>
     </div>

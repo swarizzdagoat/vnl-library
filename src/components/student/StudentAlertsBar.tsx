@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Bell, BellRing, Clock, X } from "lucide-react";
+import { Bell, BellRing, ChevronDown, ChevronUp, Clock, X } from "lucide-react";
 
 type Notice = {
   id: string;
@@ -31,6 +31,7 @@ export function StudentAlertsBar() {
   const [session, setSession] = useState<ActiveSessionLite | null>(null);
   const [notices, setNotices] = useState<Notice[]>([]);
   const [dismissedIds, setDismissedIds] = useState<string[]>([]);
+  const [expanded, setExpanded] = useState(false);
   const [pushSaved, setPushSaved] = useState(false);
   const [subscribing, setSubscribing] = useState(false);
   const [pushStatusMsg, setPushStatusMsg] = useState<string | null>(null);
@@ -157,6 +158,7 @@ export function StudentAlertsBar() {
   const ss = String(graceRemainingSec % 60).padStart(2, "0");
 
   const visibleNotices = notices.filter((n) => !dismissedIds.includes(n.id));
+  const latestNotice = visibleNotices[0];
   const showEnableBtn =
     Boolean(session?.student_roll_snapshot) &&
     !pushSaved &&
@@ -178,26 +180,73 @@ export function StudentAlertsBar() {
         </div>
       )}
 
-      {visibleNotices.map((n) => (
-        <div
-          key={n.id}
-          className="flex items-start gap-2.5 rounded-xl border border-orange-200 bg-orange-50 px-3.5 py-2.5 text-xs text-orange-950 shadow-sm"
-        >
-          <BellRing className="mt-0.5 h-4 w-4 shrink-0 text-orange-600" />
-          <div className="min-w-0 flex-1">
-            <p className="font-bold">{n.title}</p>
-            <p className="mt-0.5 text-orange-900/90">{n.body}</p>
-          </div>
+      {visibleNotices.length > 0 && latestNotice && (
+        <section className="overflow-hidden rounded-xl border border-orange-200 bg-orange-50/90 shadow-sm">
           <button
             type="button"
-            onClick={() => setDismissedIds((prev) => [...prev, n.id])}
-            className="rounded p-0.5 text-orange-700 hover:bg-orange-100"
-            aria-label="Dismiss notice"
+            onClick={() => setExpanded((v) => !v)}
+            className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-xs text-orange-950 transition hover:bg-orange-100/60"
           >
-            <X className="h-3.5 w-3.5" />
+            <BellRing className="h-4 w-4 shrink-0 text-orange-600" />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <span className="font-bold">Notices</span>
+                <span className="rounded-full bg-orange-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                  {visibleNotices.length}
+                </span>
+              </div>
+              {!expanded && (
+                <p className="mt-0.5 truncate text-[11px] text-orange-900/80">
+                  <strong>{latestNotice.title}:</strong> {latestNotice.body}
+                </p>
+              )}
+            </div>
+            {expanded ? (
+              <ChevronUp className="h-4 w-4 shrink-0 text-orange-700" />
+            ) : (
+              <ChevronDown className="h-4 w-4 shrink-0 text-orange-700" />
+            )}
           </button>
-        </div>
-      ))}
+
+          {expanded && (
+            <div className="border-t border-orange-200/80 bg-white/70">
+              <div className="flex items-center justify-between px-3.5 py-1.5">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-orange-800/70">
+                  Recent Notices
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDismissedIds((prev) => [...new Set([...prev, ...visibleNotices.map((n) => n.id)])]);
+                    setExpanded(false);
+                  }}
+                  className="text-[11px] font-semibold text-orange-700 hover:underline"
+                >
+                  Clear all
+                </button>
+              </div>
+              <div className="max-h-48 divide-y divide-orange-100 overflow-y-auto px-3.5 pb-2">
+                {visibleNotices.map((n) => (
+                  <div key={n.id} className="flex items-start gap-2 py-2 text-xs text-slate-800">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-slate-900">{n.title}</p>
+                      <p className="mt-0.5 text-slate-600">{n.body}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setDismissedIds((prev) => [...prev, n.id])}
+                      className="rounded p-0.5 text-slate-400 hover:bg-orange-100 hover:text-orange-700"
+                      aria-label="Dismiss notice"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
 
       {pushStatusMsg && (
         <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] text-amber-800">
