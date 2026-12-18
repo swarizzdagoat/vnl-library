@@ -1,5 +1,11 @@
-import webpush from "web-push";
+import * as webpushNS from "web-push";
 import type { SupabaseClient } from "@supabase/supabase-js";
+
+const webpush =
+  (webpushNS as unknown as { default?: typeof webpushNS }).default &&
+  typeof (webpushNS as unknown as { default?: typeof webpushNS }).default?.setVapidDetails === "function"
+    ? (webpushNS as unknown as { default: typeof webpushNS }).default
+    : webpushNS;
 
 let configured = false;
 
