@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Bell, BellRing, Clock, X } from "lucide-react";
 
 type Notice = {
@@ -31,17 +31,71 @@ export function StudentAlertsBar() {
   const [session, setSession] = useState<ActiveSessionLite | null>(null);
   const [notices, setNotices] = useState<Notice[]>([]);
   const [dismissedIds, setDismissedIds] = useState<string[]>([]);
-  const [pushEnabled, setPushEnabled] = useState(false);
+  const [pushSaved, setPushSaved] = useState(false);
   const [subscribing, setSubscribing] = useState(false);
+  const [pushStatusMsg, setPushStatusMsg] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const syncedRef = useRef<string | null>(null);
 
-  const loadState = async () => {
+  const syncSubscription = useCallback(async (s: ActiveSessionLite) => {
+    const publicKey = (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "").trim();
+    if (
+      !s.student_roll_snapshot ||
+      !publicKey ||
+      typeof window === "undefined" ||
+      !("Notification" in window) ||
+      Notification.permission !== "granted" ||
+      !("serviceWorker" in navigator) ||
+      !("PushManager" in window)
+    ) {
+      return false;
+    }
+
+    try {
+      const reg = await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(publicKey),
+        });
+      }
+      const res = await fetch("/api/push/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          rollNumber: s.student_roll_snapshot,
+          sessionId: s.id,
+          subscription: sub.toJSON(),
+        }),
+      });
+      if (res.ok) {
+        syncedRef.current = s.id;
+        setPushSaved(true);
+        setPushStatusMsg(null);
+        return true;
+      }
+      const err = await res.json().catch(() => ({}));
+      setPushStatusMsg(err?.error || "Could not save alert subscription.");
+      return false;
+    } catch (e: unknown) {
+      setPushStatusMsg((e as Error)?.message || "Push setup failed on this browser.");
+      return false;
+    }
+  }, []);
+
+  const loadState = useCallback(async () => {
     try {
       const res = await fetch("/api/sessions/current", { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
       const s: ActiveSessionLite | null = data?.session ?? null;
       setSession(s);
+
+      if (s?.id && syncedRef.current !== s.id) {
+        await syncSubscription(s);
+      }
 
       const roll = s?.student_roll_snapshot || "";
       const msgRes = await fetch(
@@ -55,12 +109,9 @@ export function StudentAlertsBar() {
     } catch {
       // silent background check
     }
-  };
+  }, [syncSubscription]);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && "Notification" in window) {
-      setPushEnabled(Notification.permission === "granted");
-    }
     loadState();
     const poll = setInterval(loadState, 20000);
     const tick = setInterval(() => setNowMs(Date.now()), 1000);
@@ -68,39 +119,21 @@ export function StudentAlertsBar() {
       clearInterval(poll);
       clearInterval(tick);
     };
-  }, []);
+  }, [loadState]);
 
   const handleEnablePush = async () => {
-    const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-    if (!publicKey || !("serviceWorker" in navigator) || !("PushManager" in window)) {
-      return;
-    }
+    if (!session) return;
     setSubscribing(true);
+    setPushStatusMsg(null);
     try {
-      const perm = await Notification.requestPermission();
-      if (perm !== "granted") return;
-
-      const reg = await navigator.serviceWorker.register("/sw.js");
-      let sub = await reg.pushManager.getSubscription();
-      if (!sub) {
-        sub = await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(publicKey),
-        });
+      if ("Notification" in window && Notification.permission !== "granted") {
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") {
+          setPushStatusMsg("Notifications are blocked in browser settings.");
+          return;
+        }
       }
-
-      if (session?.student_roll_snapshot) {
-        await fetch("/api/push/subscribe", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            rollNumber: session.student_roll_snapshot,
-            sessionId: session.id,
-            subscription: sub.toJSON(),
-          }),
-        });
-      }
-      setPushEnabled(true);
+      await syncSubscription(session);
     } finally {
       setSubscribing(false);
     }
@@ -126,12 +159,13 @@ export function StudentAlertsBar() {
   const visibleNotices = notices.filter((n) => !dismissedIds.includes(n.id));
   const showEnableBtn =
     Boolean(session?.student_roll_snapshot) &&
-    !pushEnabled &&
+    !pushSaved &&
     typeof window !== "undefined" &&
     "Notification" in window &&
+    "PushManager" in window &&
     Boolean(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY);
 
-  if (!inGrace && visibleNotices.length === 0 && !showEnableBtn) return null;
+  if (!inGrace && visibleNotices.length === 0 && !showEnableBtn && !pushStatusMsg) return null;
 
   return (
     <div className="mx-auto w-full max-w-md space-y-2 px-4 pt-3">
@@ -165,6 +199,12 @@ export function StudentAlertsBar() {
         </div>
       ))}
 
+      {pushStatusMsg && (
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] text-amber-800">
+          {pushStatusMsg}
+        </p>
+      )}
+
       {showEnableBtn && (
         <button
           type="button"
@@ -173,7 +213,7 @@ export function StudentAlertsBar() {
           className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
         >
           <Bell className="h-3.5 w-3.5 text-orange-600" />
-          {subscribing ? "Enabling Alerts..." : "Enable Push Notifications for Notices & Break Alerts"}
+          {subscribing ? "Syncing Alerts..." : "Enable Push Notifications for Notices & Break Alerts"}
         </button>
       )}
     </div>

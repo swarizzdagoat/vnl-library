@@ -71,7 +71,7 @@ export async function POST(request: Request) {
       ok: true,
       messageId: inserted.id,
       pushSent: pushResult.sent,
-      pushFailed: pushResult.failed,
+      pushFailed: pushResult.failed, pushError: pushResult.error ?? null,
     });
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });

@@ -65,7 +65,7 @@ export function AdminSendNoticeButton({
         return;
       }
       setSuccess(
-        `Notice sent! Push delivered to ${data.pushSent ?? 0} device(s) (live banner active on screen).`
+        `Notice sent! Push delivered to ${data.pushSent ?? 0} device(s)${data.pushFailed ? `, ${data.pushFailed} failed` : ""}${data.pushError ? ` (${data.pushError})` : ""}.`
       );
       setTitle("");
       setBody("");
