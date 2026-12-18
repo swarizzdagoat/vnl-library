@@ -6,8 +6,8 @@ export function TakshashilaSplash({ subtitle = "VN Lahoti Vidyarthi Bhavan" }: {
   const [phase, setPhase] = useState<"in" | "out" | "done">("in");
 
   useEffect(() => {
-    const outTimer = setTimeout(() => setPhase("out"), 1450);
-    const doneTimer = setTimeout(() => setPhase("done"), 2050);
+    const outTimer = setTimeout(() => setPhase("out"), 2450);
+    const doneTimer = setTimeout(() => setPhase("done"), 3050);
     return () => {
       clearTimeout(outTimer);
       clearTimeout(doneTimer);

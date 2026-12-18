@@ -42,7 +42,7 @@ export async function POST(request: Request) {
       .single();
 
     if (error) {
-      return NextResponse.json({ error: "Failed to save notice." }, { status: 500 });
+      console.error("student_messages insert error:", error); return NextResponse.json({ error: `Failed to save notice: ${error.message}` }, { status: 500 });
     }
 
     const pushResult = await sendWebPush(service, rollNumber, {
