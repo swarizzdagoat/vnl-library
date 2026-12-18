@@ -3,23 +3,33 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 let configured = false;
 
-function ensureConfigured(): boolean {
-  if (configured) return true;
-  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-  const privateKey = process.env.VAPID_PRIVATE_KEY;
-  const subject = process.env.VAPID_SUBJECT || "mailto:admin@vnl-library.vercel.app";
-  if (!publicKey || !privateKey) return false;
-  webpush.setVapidDetails(subject, publicKey, privateKey);
-  configured = true;
-  return true;
+function ensureConfigured(): { ok: boolean; error?: string } {
+  if (configured) return { ok: true };
+  const publicKey = (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "").trim();
+  const privateKey = (process.env.VAPID_PRIVATE_KEY || "").trim();
+  let subject = (process.env.VAPID_SUBJECT || "mailto:admin@vnl-library.vercel.app").trim();
+  if (!subject.startsWith("mailto:") && !subject.startsWith("https://")) {
+    subject = `mailto:${subject}`;
+  }
+  if (!publicKey || !privateKey) {
+    return { ok: false, error: "VAPID keys missing in environment." };
+  }
+  try {
+    webpush.setVapidDetails(subject, publicKey, privateKey);
+    configured = true;
+    return { ok: true };
+  } catch (err: unknown) {
+    return { ok: false, error: (err as Error)?.message || "Invalid VAPID keys." };
+  }
 }
 
 export async function sendWebPush(
   service: SupabaseClient,
   rollNumber: string | null,
   payload: { title: string; body: string; url?: string }
-): Promise<{ sent: number; failed: number }> {
-  if (!ensureConfigured()) return { sent: 0, failed: 0 };
+): Promise<{ sent: number; failed: number; error?: string }> {
+  const cfg = ensureConfigured();
+  if (!cfg.ok) return { sent: 0, failed: 0, error: cfg.error };
 
   let query = service.from("push_subscriptions").select("id, endpoint, p256dh, auth, roll_number");
   if (rollNumber) {
