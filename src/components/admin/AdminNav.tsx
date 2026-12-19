@@ -76,17 +76,20 @@ export function AdminNav({
               alt="MVPM Logo"
               className="h-11 w-11 shrink-0 object-contain"
             />
-            <div className="flex flex-col leading-tight">
-              <h1 className="font-devanagari text-[26px] font-bold leading-tight tracking-wide text-slate-900 dark:text-amber-50 leading-none -mb-1">
-                तक्षशिला
-              </h1>
-              <p className="mt-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 leading-tight mt-0">
-                VNL Library
-              </p>
-              <p className="mt-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-                VN Lahoti Vidyarthi Bhavan
-              </p>
-            </div>
+            <div className="flex flex-col justify-center">
+            <h1
+              className="text-[28px] font-bold leading-[1] tracking-wide text-slate-900 dark:text-slate-100"
+              style={{ fontFamily: "'Noto Serif Devanagari', Georgia, serif", marginBottom: "-2px" }}
+            >
+              तक्षशिला
+            </h1>
+            <p className="text-[13px] font-semibold leading-[1.2] text-slate-700 dark:text-slate-300">
+              VNL Library
+            </p>
+            <p className="mt-1 text-[11px] font-medium leading-[1.2] text-slate-500 dark:text-slate-400">
+              VN Lahoti Vidyarthi Bhavan
+            </p>
+          </div>
           </Link>
 
           <nav className="hidden items-center gap-1.5 sm:flex">
