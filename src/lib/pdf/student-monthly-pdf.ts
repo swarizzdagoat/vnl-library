@@ -8,7 +8,8 @@ import {
 
 export interface StudentMonthlyLogPayload {
   libraryName: string;
-  month: string;
+  startDate: string;
+  endDate: string;
   generatedAt: string;
   student: {
     rollNumber: string;
@@ -47,11 +48,6 @@ export function generateStudentMonthlyPdf(data: StudentMonthlyLogPayload): jsPDF
   });
 
   const pageWidth = doc.internal.pageSize.getWidth();
-  const [yNum, mNum] = data.month.split("-").map(Number);
-  const monthLabel = new Date(yNum, mNum - 1, 1).toLocaleString("en-IN", {
-    month: "long",
-    year: "numeric",
-  });
 
   // Header Banner
   doc.setFillColor(15, 23, 42);
@@ -64,17 +60,17 @@ export function generateStudentMonthlyPdf(data: StudentMonthlyLogPayload): jsPDF
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
-  doc.text(`Student Monthly Log  |  ${monthLabel}`, 14, 19);
+  doc.text(`Student Attendance Log  |  ${data.startDate} to ${data.endDate}`, 14, 19);
   doc.setFontSize(8);
   doc.text(`Generated: ${formatDateTimeIST(data.generatedAt)} IST`, 14, 24);
 
   let y = 36;
   doc.setTextColor(15, 23, 42);
 
-  // Student Profile & Monthly Summary Table
+  // Student Profile & Summary Table
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
-  doc.text("Student Details & Monthly Summary", 14, y);
+  doc.text("Student Details & Period Summary", 14, y);
   y += 4;
 
   autoTable(doc, {
@@ -120,7 +116,7 @@ export function generateStudentMonthlyPdf(data: StudentMonthlyLogPayload): jsPDF
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9.5);
     doc.setTextColor(100, 116, 139);
-    doc.text("No library sessions recorded for this student in this month.", 14, y + 6);
+    doc.text("No library sessions recorded for this student in this date range.", 14, y + 6);
   } else {
     autoTable(doc, {
       startY: y,

@@ -13,7 +13,8 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const parsedRoll = rollNumberSchema.safeParse(searchParams.get("roll"));
-  const month = (searchParams.get("month") || "").trim();
+  const startDate = (searchParams.get("start") || "").trim();
+  const endDate = (searchParams.get("end") || "").trim();
 
   if (!parsedRoll.success) {
     return NextResponse.json(
@@ -21,21 +22,20 @@ export async function GET(request: Request) {
       { status: 400 }
     );
   }
-  if (!/^\d{4}-\d{2}$/.test(month)) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
     return NextResponse.json(
-      { error: "Invalid month format. Expected YYYY-MM." },
+      { error: "Please choose valid Start and End dates." },
+      { status: 400 }
+    );
+  }
+  if (startDate > endDate) {
+    return NextResponse.json(
+      { error: "Start date must be on or before End date." },
       { status: 400 }
     );
   }
 
   const cleanRoll = parsedRoll.data.toUpperCase();
-  const [yearStr, monthStr] = month.split("-");
-  const year = Number(yearStr);
-  const mon = Number(monthStr);
-  const lastDay = new Date(year, mon, 0).getDate();
-  const startDate = `${month}-01`;
-  const endDate = `${month}-${String(lastDay).padStart(2, "0")}`;
-
   const service = createServiceRoleClient();
 
   const { data: student, error: stuErr } = await service
@@ -111,7 +111,8 @@ export async function GET(request: Request) {
   return NextResponse.json({
     ok: true,
     libraryName: process.env.NEXT_PUBLIC_LIBRARY_NAME || "VNL Library",
-    month,
+    startDate,
+    endDate,
     generatedAt: new Date().toISOString(),
     student: {
       rollNumber: student.roll_number,

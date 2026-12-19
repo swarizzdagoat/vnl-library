@@ -8,6 +8,7 @@ import {
   FileText,
 } from "lucide-react";
 import { AdminNav } from "@/components/admin/AdminNav";
+import { StudentMonthlyLogCard } from "@/components/admin/StudentMonthlyLogCard";
 import { generateDailyReportPdf } from "@/lib/pdf/daily-report-pdf";
 import {
   formatDurationCompact,
@@ -104,6 +105,8 @@ export function AdminCalendarView({ libraryName }: { libraryName: string }) {
       <AdminNav libraryName={libraryName} />
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6">
+        <StudentMonthlyLogCard />
+
         {/* Monthly Calendar */}
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="mb-4 flex items-center justify-between">
