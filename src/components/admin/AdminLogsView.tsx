@@ -32,7 +32,7 @@ type LogFilter =
   | "BLOCKED_DEVICE_ALREADY_ACTIVE"
   | "BLOCKED_ROLL_ALREADY_ACTIVE"
   | "BLOCKED_NON_LIBRARY_WIFI"
-  | "LOGIN_OK";
+  | "LOGIN_OK" | "RELOGIN_OK" | "RELOGIN_OTHER_DEVICE";
 
 function shortDeviceLabel(ua: string | null): string {
   if (!ua) return "Unknown";
@@ -60,6 +60,16 @@ function eventMeta(type: string) {
       return {
         label: "Wrong Wi-Fi",
         cls: "bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300",
+      };
+    case "RELOGIN_OTHER_DEVICE":
+      return {
+        label: "Re-Login (New Device!)",
+        cls: "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300",
+      };
+    case "RELOGIN_OK":
+      return {
+        label: "Re-Login (Same Device)",
+        cls: "bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300",
       };
     default:
       return {
@@ -114,7 +124,7 @@ export function AdminLogsView({ libraryName }: { libraryName: string }) {
   const filteredLogs = useMemo(() => {
     const q = search.trim().toLowerCase();
     return logs.filter((l) => {
-      if (filter === "BLOCKED" && l.event_type === "LOGIN_OK") return false;
+      if (filter === "BLOCKED" && (l.event_type === "LOGIN_OK" || l.event_type === "RELOGIN_OK")) return false;
       if (filter !== "ALL" && filter !== "BLOCKED" && l.event_type !== filter) return false;
       if (!q) return true;
       return (
@@ -237,7 +247,7 @@ export function AdminLogsView({ libraryName }: { libraryName: string }) {
                   ["BLOCKED", `Blocked (${counts.blocked})`],
                   ["BLOCKED_DEVICE_ALREADY_ACTIVE", "2nd Login"],
                   ["BLOCKED_ROLL_ALREADY_ACTIVE", "Roll Busy"],
-                  ["BLOCKED_NON_LIBRARY_WIFI", "Wrong Wi-Fi"],
+                  ["BLOCKED_NON_LIBRARY_WIFI", "Wrong Wi-Fi"], ["RELOGIN_OTHER_DEVICE", "Re-Login (New)"], ["RELOGIN_OK", "Re-Login (Same)"],
                   ["LOGIN_OK", `OK (${counts.ok})`],
                 ] as Array<[LogFilter, string]>
               ).map(([key, label]) => (
