@@ -12,16 +12,27 @@ import {
   uuidSchema,
 } from "@/lib/security";
 
+function isAllowedLibraryIp(clientIp: string): boolean {
+  const raw = (process.env.ALLOWED_LIBRARY_IPS || "").trim();
+  if (!raw) return true; // Lock stays off until ALLOWED_LIBRARY_IPS is set in Vercel
+  const allowed = raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (allowed.length === 0) return true;
+  return allowed.includes(clientIp.trim());
+}
+
 export async function POST(request: Request) {
   try {
-    const ip = getClientIp(request);
-    const limit = checkRateLimit(`occupy:${ip}`, 15, 60_000);
+    const clientIp = getClientIp(request);
+    const userAgent = request.headers.get("user-agent") || null;
+
+    const limit = checkRateLimit(`occupy:${clientIp}`, 15, 60_000);
     if (!limit.allowed) {
       return NextResponse.json(
-        {
-          error: `Too many requests. Try again in ${limit.retryAfterSeconds}s.`,
-        },
-        { status: 429 },
+        { error: `Too many requests. Try again in ${limit.retryAfterSeconds}s.` },
+        { status: 429 }
       );
     }
 
@@ -30,45 +41,124 @@ export async function POST(request: Request) {
     const parsedRoll = rollNumberSchema.safeParse(body?.rollNumber);
 
     if (!parsedSeatId.success) {
-      return NextResponse.json(
-        { error: "Invalid seat selected." },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Invalid seat selected." }, { status: 400 });
     }
     if (!parsedRoll.success) {
       return NextResponse.json(
-        {
-          error: parsedRoll.error.issues[0]?.message || "Invalid roll number.",
-        },
-        { status: 400 },
+        { error: parsedRoll.error.issues[0]?.message || "Invalid roll number." },
+        { status: 400 }
       );
     }
 
-    const normalizedRoll = parsedRoll.data.toUpperCase();
-    const service = createServiceRoleClient();
-
-    // Explicit Flaw 1 guard: reject if this roll number already has an active desk
-    const { data: existingRollSession } = await service
-      .from("sessions")
-      .select("seat_number_snapshot")
-      .ilike("student_roll_snapshot", normalizedRoll)
-      .in("status", ["WORKING", "ON_BREAK"])
-      .maybeSingle();
-
-    if (existingRollSession) {
-      return NextResponse.json(
-        {
-          error: `Roll number ${normalizedRoll} is already checked In at Seat ${existingRollSession.seat_number_snapshot}. Please exit that desk first.`,
-          code: "ALREADY_ACTIVE_SESSION",
-        },
-        { status: 409 },
-      );
-    }
-
+    const attemptedRoll = parsedRoll.data.toUpperCase();
     const cookieStore = await cookies();
     const existingDeviceId = cookieStore.get(DEVICE_COOKIE_NAME)?.value;
     const deviceId = existingDeviceId || generateOpaqueToken(24);
     const deviceFingerprintHash = sha256Hex(deviceId);
+    const deviceCode = `DEV-${deviceFingerprintHash.slice(0, 6).toUpperCase()}`;
+
+    const service = createServiceRoleClient();
+
+    // Look up seat label for clearer logs
+    const { data: seatInfo } = await service
+      .from("seats")
+      .select("seat_number")
+      .eq("id", parsedSeatId.data)
+      .maybeSingle();
+    const seatLabel = seatInfo?.seat_number || null;
+
+    // 1. Optional Library Wi-Fi IP enforcement
+    if (!isAllowedLibraryIp(clientIp)) {
+      await service.from("device_login_logs").insert({
+        device_code: deviceCode,
+        device_fingerprint_hash: deviceFingerprintHash,
+        attempted_roll_number: attemptedRoll,
+        seat_number: seatLabel,
+        event_type: "BLOCKED_NON_LIBRARY_WIFI",
+        reason: `Blocked check-in from IP ${clientIp} (not on Library Wi-Fi).`,
+        client_ip: clientIp,
+        user_agent: userAgent,
+      });
+
+      const res = NextResponse.json(
+        {
+          error: "Please connect to the Library Wi-Fi to check in.",
+          code: "NON_LIBRARY_WIFI",
+        },
+        { status: 403 }
+      );
+      res.cookies.set(DEVICE_COOKIE_NAME, deviceId, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 365,
+      });
+      return res;
+    }
+
+    // 2. Explicit 1-device = 1-active-login check (logs attempts under another roll no.)
+    const { data: existingDeviceSession } = await service
+      .from("sessions")
+      .select("id, seat_number_snapshot, student_roll_snapshot")
+      .eq("device_fingerprint_hash", deviceFingerprintHash)
+      .in("status", ["WORKING", "ON_BREAK"])
+      .maybeSingle();
+
+    if (existingDeviceSession) {
+      await service.from("device_login_logs").insert({
+        device_code: deviceCode,
+        device_fingerprint_hash: deviceFingerprintHash,
+        attempted_roll_number: attemptedRoll,
+        active_roll_number: existingDeviceSession.student_roll_snapshot,
+        seat_number: seatLabel,
+        event_type: "BLOCKED_DEVICE_ALREADY_ACTIVE",
+        reason:
+          existingDeviceSession.student_roll_snapshot.toUpperCase() !== attemptedRoll
+            ? `Device ${deviceCode} tried to log in as ${attemptedRoll} while active as ${existingDeviceSession.student_roll_snapshot} (Seat ${existingDeviceSession.seat_number_snapshot}).`
+            : `Device ${deviceCode} already has an active session on Seat ${existingDeviceSession.seat_number_snapshot}.`,
+        client_ip: clientIp,
+        user_agent: userAgent,
+      });
+
+      return NextResponse.json(
+        {
+          error: `This device (${deviceCode}) already has an active session for Roll ${existingDeviceSession.student_roll_snapshot} on Seat ${existingDeviceSession.seat_number_snapshot}.`,
+          code: "DEVICE_ALREADY_ACTIVE",
+        },
+        { status: 409 }
+      );
+    }
+
+    // 3. Explicit 1-roll = 1-desk check (logs conflict cleanly)
+    const { data: existingRollSession } = await service
+      .from("sessions")
+      .select("id, seat_number_snapshot, student_roll_snapshot")
+      .ilike("student_roll_snapshot", attemptedRoll)
+      .in("status", ["WORKING", "ON_BREAK"])
+      .maybeSingle();
+
+    if (existingRollSession) {
+      await service.from("device_login_logs").insert({
+        device_code: deviceCode,
+        device_fingerprint_hash: deviceFingerprintHash,
+        attempted_roll_number: attemptedRoll,
+        active_roll_number: existingRollSession.student_roll_snapshot,
+        seat_number: seatLabel,
+        event_type: "BLOCKED_ROLL_ALREADY_ACTIVE",
+        reason: `Device ${deviceCode} tried to check in ${attemptedRoll} at Seat ${seatLabel || "?"}, already active at Seat ${existingRollSession.seat_number_snapshot}.`,
+        client_ip: clientIp,
+        user_agent: userAgent,
+      });
+
+      return NextResponse.json(
+        {
+          error: `Roll number ${attemptedRoll} is already checked in on Seat ${existingRollSession.seat_number_snapshot}.`,
+          code: "ALREADY_ACTIVE_SESSION",
+        },
+        { status: 409 }
+      );
+    }
 
     const rawSessionToken = generateOpaqueToken(32);
     const recoveryTokenHash = sha256Hex(rawSessionToken);
@@ -76,7 +166,7 @@ export async function POST(request: Request) {
 
     const { data, error } = await service.rpc("occupy_seat_atomic", {
       p_seat_id: parsedSeatId.data,
-      p_roll_number: normalizedRoll,
+      p_roll_number: attemptedRoll,
       p_recovery_token_hash: recoveryTokenHash,
       p_recovery_code: recoveryCode,
       p_device_fingerprint_hash: deviceFingerprintHash,
@@ -84,8 +174,8 @@ export async function POST(request: Request) {
 
     if (error) {
       return NextResponse.json(
-        { error: "Unable to check In right now. Please try again." },
-        { status: 500 },
+        { error: "Unable to occupy seat right now. Please try again." },
+        { status: 500 }
       );
     }
 
@@ -110,10 +200,33 @@ export async function POST(request: Request) {
             ? 404
             : 400;
       return NextResponse.json(
-        { error: result.message || "Could not check In.", code: result.error },
-        { status },
+        { error: result.message || "Could not occupy seat.", code: result.error },
+        { status }
       );
     }
+
+    // Store device_code, client_ip, and user_agent on the new session
+    if (result.session_id) {
+      await service
+        .from("sessions")
+        .update({
+          device_code: deviceCode,
+          client_ip: clientIp,
+          user_agent: userAgent,
+        })
+        .eq("id", result.session_id);
+    }
+
+    await service.from("device_login_logs").insert({
+      device_code: deviceCode,
+      device_fingerprint_hash: deviceFingerprintHash,
+      attempted_roll_number: result.roll_number || attemptedRoll,
+      seat_number: result.seat_number || seatLabel,
+      event_type: "LOGIN_OK",
+      reason: `Checked in ${result.student_name || attemptedRoll} at Seat ${result.seat_number || seatLabel || "?"}.`,
+      client_ip: clientIp,
+      user_agent: userAgent,
+    });
 
     const isProd = process.env.NODE_ENV === "production";
     const response = NextResponse.json({
@@ -122,6 +235,7 @@ export async function POST(request: Request) {
       seatNumber: result.seat_number,
       studentName: result.student_name,
       rollNumber: result.roll_number,
+      deviceCode,
       startedAt: result.started_at,
       serverNow: new Date().toISOString(),
     });
@@ -146,7 +260,7 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json(
       { error: "Invalid request or database unavailable." },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }

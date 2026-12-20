@@ -40,6 +40,7 @@ import { AdminNav } from "@/components/admin/AdminNav";
 import { AdminAssignSeatButton } from "@/components/admin/AdminAssignSeatButton";
 import { AdminSendNoticeButton } from "@/components/admin/AdminSendNoticeButton";
 import { AdminManageStudentsButton } from "@/components/admin/AdminManageStudentsButton";
+import { AdminDeviceLogsButton } from "@/components/admin/AdminDeviceLogsButton";
 import { LibraryFloorPlan } from "@/components/admin/LibraryFloorPlan";
 import type {
   AdminActionRecord,
@@ -394,6 +395,7 @@ export function AdminDashboard({
     <div className="min-h-screen bg-[#f6f5f2] text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
       <AdminNav libraryName={libraryName} adminEmail={admin?.email} />
       <div className="mx-auto flex max-w-7xl justify-end gap-2 px-4 pt-3">
+        <AdminDeviceLogsButton />
         <AdminManageStudentsButton onChanged={loadDashboard} />
         <AdminSendNoticeButton activeSessions={activeSessions} onSent={loadDashboard} />
         <AdminAssignSeatButton seats={seats} onAssigned={loadDashboard} />
