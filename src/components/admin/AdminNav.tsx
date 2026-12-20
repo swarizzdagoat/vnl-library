@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   CalendarDays,
+  ShieldAlert,
   Clock,
   LayoutDashboard,
   LogOut,
@@ -114,6 +115,17 @@ export function AdminNav({
             >
               <CalendarDays className="h-3.5 w-3.5" />
               Calendar & Reports
+            </Link>
+            <Link
+              href="/admin/logs"
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium sm:px-3.5 sm:py-2 sm:text-sm ${
+                pathname === "/admin/logs"
+                  ? "bg-slate-900 text-white dark:bg-orange-600"
+                  : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+              }`}
+            >
+              <ShieldAlert className="h-4 w-4" />
+              Admin Logs
             </Link>
           </nav>
         </div>
