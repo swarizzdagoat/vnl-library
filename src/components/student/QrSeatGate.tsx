@@ -206,7 +206,7 @@ export function QrSeatGate({
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f6f5f2] px-4 py-8">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#f6f5f2] px-4 py-8">
       <div className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 shadow-xl">
         <div className="mb-6 flex flex-col items-center text-center">
           <img
@@ -383,6 +383,8 @@ export function QrSeatGate({
             )}
           </div>
         )}
+    
+      <p className="mt-2 w-full max-w-md pr-1 text-right text-[11px] font-medium tracking-[0.14em] text-slate-400">-swarizz</p>
     </div>
     </main>
   );
