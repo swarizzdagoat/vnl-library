@@ -383,7 +383,11 @@ export function QrSeatGate({
             )}
           </div>
         )}
-      </div>
+      
+      <p className="mx-auto mt-2.5 w-full max-w-md pr-1 text-right text-[11px] font-medium tracking-[0.18em] text-slate-400">
+        swarizz
+      </p>
+    </div>
     </main>
   );
 }
