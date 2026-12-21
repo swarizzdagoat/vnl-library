@@ -384,8 +384,9 @@ export function QrSeatGate({
           </div>
         )}
     
-      <p className="mt-2 w-full max-w-md pr-1 text-right text-[11px] font-medium tracking-[0.14em] text-slate-400">-swarizz</p>
+      
     </div>
+          <p className="mt-2 w-full max-w-md pr-1 text-right text-[11px] font-medium tracking-[0.14em] text-slate-400">-swarizz</p>
     </main>
   );
 }
