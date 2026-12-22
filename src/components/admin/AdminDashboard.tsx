@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import React, {
   useCallback,
@@ -22,6 +23,7 @@ import {
   Map as MapIcon,
   Phone,
   Search,
+  Trophy,
   Upload,
   UserCheck,
   X,
@@ -396,6 +398,7 @@ export function AdminDashboard({
       <AdminNav libraryName={libraryName} adminEmail={admin?.email} />
       <div className="mx-auto flex max-w-7xl justify-end gap-2 px-4 pt-3">
         <AdminDeviceLogsButton />
+        <Link href="/admin/leaderboard" className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-amber-600"><Trophy className="h-3.5 w-3.5" />Leaderboard</Link>
         <AdminManageStudentsButton onChanged={loadDashboard} />
         <AdminSendNoticeButton activeSessions={activeSessions} onSent={loadDashboard} />
         <AdminAssignSeatButton seats={seats} onAssigned={loadDashboard} />
