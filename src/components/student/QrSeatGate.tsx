@@ -1,4 +1,5 @@
 "use client";
+import { DailyFocusQuote, StudentAmbientShell, StudyModeGraphic } from "@/components/student/AmbientStudentTheme";
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -206,18 +207,18 @@ export function QrSeatGate({
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-[#f6f5f2] px-4 py-8">
-      <div className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 shadow-xl">
+    <StudentAmbientShell libraryName={libraryName}>
+      <div className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center">
         <div className="mb-6 flex flex-col items-center text-center">
           <img
             src="/mvpm-logo.png"
             alt="MVPM Logo"
-            className="mb-3 h-11 w-auto object-contain"
+            className="mb-2 h-10 w-auto rounded-lg bg-white/90 px-2 py-1 object-contain shadow-sm"
           />
-          <h1 className="text-lg font-extrabold tracking-tight text-slate-900">
+          <h1 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
             {libraryName}
           </h1>
-          <p className="mt-0.5 rounded-full bg-slate-100 px-3 py-0.5 font-mono text-xs font-bold text-slate-700">
+          <p className="mt-1 rounded-full border border-slate-900/10 bg-white/60 px-3 py-0.5 font-mono text-xs font-bold text-slate-800 backdrop-blur-sm dark:border-white/15 dark:bg-white/10 dark:text-amber-200">
             Seat {seatNumber}
           </p>
         </div>
@@ -233,7 +234,8 @@ export function QrSeatGate({
           <p className="py-8 text-center text-sm text-slate-500">Loading desk...</p>
         ) : session ? (
           <div className="space-y-4">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center">
+            <StudyModeGraphic isBreak={session.status !== "WORKING"} />
+            <div className="rounded-2xl border border-slate-900/10 bg-white/60 p-4 text-center shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-white/[0.06]">
               <span
                 className={`inline-block rounded-full px-3 py-1 text-xs font-bold uppercase ${
                   session.status === "WORKING"
@@ -243,30 +245,36 @@ export function QrSeatGate({
               >
                 {session.status === "WORKING" ? "In" : "On Break"}
               </span>
-              <p className="mt-2 text-base font-bold text-slate-900">
+              <p className="mt-2 text-base font-bold text-slate-900 dark:text-white">
                 {session.student_name_snapshot}
               </p>
-              <p className="font-mono text-xs text-slate-500">
+              <p className="font-mono text-xs text-slate-600 dark:text-slate-300">
                 Seat {session.seat_number_snapshot} - Roll {session.student_roll_snapshot}
               </p>
             </div>
 
             {durations && (
-              <div className="grid grid-cols-2 gap-2.5 text-center">
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3">
-                  <p className="text-[10px] font-bold uppercase text-emerald-700">In Time</p>
-                  <p className="mt-1 font-mono text-sm font-extrabold text-emerald-950">
+              <div className="grid grid-cols-1 gap-3 text-center">
+                <div className="w-full rounded-3xl border border-emerald-400/45 bg-white/65 px-5 py-7 shadow-lg backdrop-blur-md dark:border-emerald-400/35 dark:bg-slate-900/60">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-300">
+                    {session.status === "WORKING" ? "In Time (Active)" : "In Time (Paused)"}
+                  </p>
+                  <p className="mt-2 font-mono text-5xl font-black tracking-tight tabular-nums text-slate-900 dark:text-white sm:text-6xl">
                     {formatStopwatch(durations.workingSeconds)}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3">
-                  <p className="text-[10px] font-bold uppercase text-amber-700">Break Time</p>
-                  <p className="mt-1 font-mono text-sm font-extrabold text-amber-950">
+                <div className="mx-auto w-full max-w-xs rounded-2xl border border-amber-400/45 bg-amber-50/75 px-4 py-3 shadow-sm backdrop-blur-md dark:border-amber-400/35 dark:bg-amber-950/45">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-700 dark:text-amber-300">
+                    Break Time
+                  </p>
+                  <p className="mt-0.5 font-mono text-xl font-extrabold tabular-nums text-amber-900 dark:text-amber-100">
                     {formatStopwatch(durations.totalBreakSeconds)}
                   </p>
                 </div>
               </div>
             )}
+
+            <DailyFocusQuote />
 
             <div className="space-y-2.5">
               {session.status === "WORKING" ? (
@@ -386,7 +394,7 @@ export function QrSeatGate({
     
       
     </div>
-          <p className="mt-2 w-full max-w-md pr-1 text-right text-[11px] font-medium tracking-[0.14em] text-slate-400">-swarizz</p>
-    </main>
+          <p className="mx-auto mt-4 w-full max-w-lg pr-1 text-right text-[11px] font-medium tracking-[0.14em] text-slate-500/80 dark:text-slate-300/60">-swarizz</p>
+    </StudentAmbientShell>
   );
 }
