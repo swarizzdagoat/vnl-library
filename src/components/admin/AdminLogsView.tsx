@@ -11,6 +11,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { AdminNav } from "@/components/admin/AdminNav";
+import { AdminWifiLockButton } from "@/components/admin/AdminWifiLockButton";
 import { formatDateTimeIST } from "@/lib/time";
 
 type DeviceLog = {
@@ -143,6 +144,7 @@ export function AdminLogsView({ libraryName }: { libraryName: string }) {
       <AdminNav libraryName={libraryName} />
 
       <main className="mx-auto max-w-7xl space-y-5 px-4 py-6">
+        <div className="flex justify-end"><AdminWifiLockButton /></div>
         {/* Page Header */}
         <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center gap-3">

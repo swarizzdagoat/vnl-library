@@ -80,7 +80,7 @@ export function AdminWifiLockButton() {
 
   const addCurrentIp = (asPrefix: boolean) => {
     if (!state?.currentIp) return;
-    let token = state.currentIp.trim();
+    let token = state?.currentIp.trim();
     if (asPrefix && token.includes(".")) {
       const parts = token.split(".");
       if (parts.length === 4) token = `${parts[0]}.${parts[1]}.${parts[2]}.`;
@@ -94,7 +94,7 @@ export function AdminWifiLockButton() {
     }
   };
 
-  if (!state) return null;
+  const isEnabled = Boolean(state?.enabled);
 
   return (
     <>
@@ -104,21 +104,21 @@ export function AdminWifiLockButton() {
           setMessage(null);
           setConfirmMode(null);
           setAckChecked(false);
-          setDraftIps(state.allowedIps);
+          setDraftIps(state?.allowedIps || "");
           setOpen(true);
         }}
         className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold shadow-sm transition ${
-          state.enabled
+          isEnabled
             ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
             : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
         }`}
       >
-        {state.enabled ? (
+        {isEnabled ? (
           <Wifi className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
         ) : (
           <WifiOff className="h-3.5 w-3.5 text-slate-500" />
         )}
-        Wi-Fi Lock: {state.enabled ? "ON" : "OFF"}
+        Wi-Fi Lock: {isEnabled ? "ON" : "OFF"}
       </button>
 
       {open && (
@@ -128,12 +128,12 @@ export function AdminWifiLockButton() {
               <div className="flex items-center gap-2.5">
                 <div
                   className={`flex h-9 w-9 items-center justify-center rounded-xl ${
-                    state.enabled
+                    isEnabled
                       ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
                       : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
                   }`}
                 >
-                  {state.enabled ? <Wifi className="h-4 w-4" /> : <WifiOff className="h-4 w-4" />}
+                  {isEnabled ? <Wifi className="h-4 w-4" /> : <WifiOff className="h-4 w-4" />}
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -141,8 +141,8 @@ export function AdminWifiLockButton() {
                   </h3>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     Currently{" "}
-                    <span className={state.enabled ? "font-bold text-emerald-600" : "font-bold text-slate-600 dark:text-slate-300"}>
-                      {state.enabled ? "ENABLED" : "DISABLED"}
+                    <span className={isEnabled ? "font-bold text-emerald-600" : "font-bold text-slate-600 dark:text-slate-300"}>
+                      {isEnabled ? "ENABLED" : "DISABLED"}
                     </span>
                   </p>
                 </div>
@@ -186,14 +186,14 @@ export function AdminWifiLockButton() {
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-800 focus:border-indigo-400 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
               />
               <div className="flex flex-wrap items-center gap-2">
-                {state.currentIp && (
+                {state?.currentIp && (
                   <>
                     <button
                       type="button"
                       onClick={() => addCurrentIp(false)}
                       className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     >
-                      + My IP ({state.currentIp})
+                      + My IP ({state?.currentIp})
                     </button>
                     <button
                       type="button"
@@ -212,7 +212,7 @@ export function AdminWifiLockButton() {
                 <button
                   type="button"
                   disabled={saving}
-                  onClick={() => applySave(state.enabled, draftIps)}
+                  onClick={() => applySave(isEnabled, draftIps)}
                   className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                 >
                   Save IP List
@@ -223,15 +223,15 @@ export function AdminWifiLockButton() {
                   onClick={() => {
                     setAckChecked(false);
                     setMessage(null);
-                    setConfirmMode(state.enabled ? "disable" : "enable");
+                    setConfirmMode(isEnabled ? "disable" : "enable");
                   }}
                   className={`rounded-xl px-4 py-2 text-xs font-bold text-white shadow-sm transition disabled:opacity-50 ${
-                    state.enabled
+                    isEnabled
                       ? "bg-rose-600 hover:bg-rose-700"
                       : "bg-emerald-600 hover:bg-emerald-700"
                   }`}
                 >
-                  {state.enabled ? "Turn OFF Wi-Fi Lock" : "Turn ON Wi-Fi Lock"}
+                  {isEnabled ? "Turn OFF Wi-Fi Lock" : "Turn ON Wi-Fi Lock"}
                 </button>
               </div>
             ) : (
