@@ -24,6 +24,7 @@ import {
   Phone,
   Search,
   Trophy,
+  BarChart3,
   Upload,
   UserCheck,
   X,
@@ -399,6 +400,7 @@ export function AdminDashboard({
       <div className="mx-auto flex max-w-7xl justify-end gap-2 px-4 pt-3">
         <AdminDeviceLogsButton />
         <Link href="/admin/leaderboard" className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-amber-600"><Trophy className="h-3.5 w-3.5" />Leaderboard</Link>
+        <Link href="/admin/analytics" className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700"><BarChart3 className="h-3.5 w-3.5" />Analytics</Link>
         <AdminManageStudentsButton onChanged={loadDashboard} />
         <AdminSendNoticeButton activeSessions={activeSessions} onSent={loadDashboard} />
         <AdminAssignSeatButton seats={seats} onAssigned={loadDashboard} />
