@@ -1,5 +1,6 @@
 import { QrSeatGate } from "@/components/student/QrSeatGate";
 import { StudentAlertsBar } from "@/components/student/StudentAlertsBar";
+import { StudentStudyTools } from "@/components/student/StudentStudyTools";
 import { TakshashilaSplash } from "@/components/ui/TakshashilaSplash";
 
 export default async function SeatQrPage({
@@ -19,6 +20,7 @@ export default async function SeatQrPage({
         libraryName={libraryName}
         seatNumber={decodeURIComponent(seatNumber)}
       />
+      <StudentStudyTools />
     </>
   );
 }
