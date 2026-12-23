@@ -378,7 +378,7 @@ export function StudentStudyTools() {
                 <span className="font-mono text-3xl font-extrabold tracking-tight text-slate-900">
                   {mm}:{ss}
                 </span>
-                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
+                <span className="text-[8px] font-bold uppercase tracking-[0.12em] text-slate-400">
                   {phase === "FOCUS" ? "Stay Focused" : "Short Break"}
                 </span>
               </div>

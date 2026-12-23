@@ -59,6 +59,16 @@ export async function POST(request: Request) {
 
     // Clear active session cookie so student can start a fresh session later
     response.cookies.delete(SESSION_COOKIE_NAME);
+    const endedRoll = (result as { roll_number?: string }).roll_number;
+    if (endedRoll) {
+      response.cookies.set("last_exit_roll", endedRoll.toUpperCase(), {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 15,
+      });
+    }
     return response;
   } catch {
     return NextResponse.json(

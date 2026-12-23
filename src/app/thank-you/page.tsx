@@ -1,29 +1,35 @@
 import { CheckCircle2 } from "lucide-react";
+import { ExitRankCard } from "@/components/student/ExitRankCard";
 
 export default function ThankYouPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f6f5f2] px-4 py-10">
-      <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-xl">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#f6f5f2] px-4 py-10">
+      <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 text-center shadow-sm">
         <img
-          src="/mvpm-logo.png"
-          alt="MVPM Logo"
-          className="mx-auto mb-6 h-12 w-auto object-contain"
+          src="/mvpm-emblem.png"
+          alt="MVPM"
+          className="mx-auto mb-3 h-12 w-12 object-contain"
         />
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-          <CheckCircle2 className="h-8 w-8" />
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+          <CheckCircle2 className="h-7 w-7" />
         </div>
-        <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-slate-900">
-          Thank You!
+        <h1 className="text-xl font-extrabold text-slate-900">
+          Session Ended
         </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          You have successfully checked out and exited your desk at{" "}
-          <span className="font-semibold text-slate-900">VNL LIBRARY</span>.
+        <p className="mt-1.5 text-xs text-slate-500">
+          Your desk has been released. Thank you for studying at{" "}
+          <strong>VNL Library</strong>.
         </p>
-        <p className="mt-6 rounded-2xl bg-slate-50 px-4 py-3 text-xs text-slate-500">
-          You can now close this browser tab. To occupy a seat again, scan the
-          QR code on your desk.
+
+        <ExitRankCard />
+
+        <p className="mt-5 text-[11px] text-slate-400">
+          You may now close this tab. Scan any desk QR code to start a new session.
         </p>
       </div>
+      <p className="mt-2 w-full max-w-md pr-1 text-right text-[11px] font-medium tracking-[0.14em] text-slate-400">
+        -swarizz
+      </p>
     </main>
   );
 }
