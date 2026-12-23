@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
+import { getActiveBan } from "@/lib/student-bans";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import {
   DEVICE_COOKIE_NAME,
@@ -90,6 +91,15 @@ export async function POST(request: Request) {
     const deviceCode = `DEV-${deviceFingerprintHash.slice(0, 6).toUpperCase()}`;
 
     const service = createServiceRoleClient();
+
+    // 0. Enforce active admin ban
+    const banStatus = await getActiveBan(service, attemptedRoll);
+    if (banStatus.banned) {
+      return NextResponse.json(
+        { error: banStatus.message, code: "STUDENT_BANNED" },
+        { status: 403 }
+      );
+    }
 
     // Look up seat label for clearer logs
     const { data: seatInfo } = await service
