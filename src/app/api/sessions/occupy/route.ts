@@ -23,6 +23,38 @@ function isAllowedLibraryIp(clientIp: string): boolean {
   return allowed.includes(clientIp.trim());
 }
 
+async function isAllowedLibraryIpLive(
+  service: ReturnType<typeof createServiceRoleClient>,
+  clientIp: string
+): Promise<boolean> {
+  const { data } = await service
+    .from("app_settings")
+    .select("enabled, value")
+    .eq("key", "wifi_lock")
+    .maybeSingle();
+
+  let enabled = false;
+  let raw = "";
+
+  if (data) {
+    enabled = Boolean(data.enabled);
+    raw = (data.value || "").trim();
+  } else {
+    raw = (process.env.ALLOWED_LIBRARY_IPS || "").trim();
+    enabled = Boolean(raw);
+  }
+
+  if (!enabled || !raw) return true;
+  const allowed = raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (allowed.length === 0) return true;
+
+  const ip = clientIp.trim();
+  return allowed.some((entry) => (entry.endsWith(".") ? ip.startsWith(entry) : ip === entry));
+}
+
 export async function POST(request: Request) {
   try {
     const clientIp = getClientIp(request);
@@ -68,7 +100,7 @@ export async function POST(request: Request) {
     const seatLabel = seatInfo?.seat_number || null;
 
     // 1. Optional Library Wi-Fi IP enforcement
-    if (!isAllowedLibraryIp(clientIp)) {
+    if (!(await isAllowedLibraryIpLive(service, clientIp))) {
       await service.from("device_login_logs").insert({
         device_code: deviceCode,
         device_fingerprint_hash: deviceFingerprintHash,
