@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 import { SESSION_COOKIE_NAME, sha256Hex } from "@/lib/security";
 import { getISTDateString } from "@/lib/time";
+import { computeStreakDays, computeStudyBadges } from "@/lib/study-badges";
 
 export const dynamic = "force-dynamic";
 
@@ -47,12 +48,21 @@ export async function GET() {
   const todayIST = getISTDateString(new Date());
   const weekStart = getMondayOfWeek(todayIST);
   const weekEnd = addDays(weekStart, 6);
+  const streakLookbackStart = addDays(todayIST, -35);
 
-  const { data: sessions, error } = await service
-    .from("sessions")
-    .select("student_roll_snapshot, student_name_snapshot, ist_start_date, started_at, status, total_working_seconds, total_break_seconds")
-    .gte("ist_start_date", weekStart)
-    .lte("ist_start_date", weekEnd);
+  const [{ data: sessions, error }, { data: myStreakRows }] = await Promise.all([
+    service
+      .from("sessions")
+      .select("student_roll_snapshot, student_name_snapshot, ist_start_date, started_at, ended_at, status, total_working_seconds, total_break_seconds")
+      .gte("ist_start_date", weekStart)
+      .lte("ist_start_date", weekEnd),
+    service
+      .from("sessions")
+      .select("ist_start_date")
+      .ilike("student_roll_snapshot", roll)
+      .gte("ist_start_date", streakLookbackStart)
+      .lte("ist_start_date", todayIST),
+  ]);
 
   if (error || !sessions) {
     return NextResponse.json({ ok: false, error: "Could not compute rank." }, { status: 500 });
@@ -62,6 +72,8 @@ export async function GET() {
   const totals = new Map<string, number>();
   let todayWorkingSeconds = 0;
   let studentName = "";
+  const myWeekDays = new Set<string>();
+  const myWeekSessions: Array<{ ist_start_date: string; started_at: string; ended_at: string | null; total_working_seconds: number }> = [];
 
   for (const s of sessions) {
     const r = (s.student_roll_snapshot || "").toUpperCase();
@@ -75,6 +87,13 @@ export async function GET() {
     if (r === roll) {
       if (s.student_name_snapshot) studentName = s.student_name_snapshot;
       if (s.ist_start_date === todayIST) todayWorkingSeconds += workSec;
+      if (s.ist_start_date) myWeekDays.add(s.ist_start_date);
+      myWeekSessions.push({
+        ist_start_date: s.ist_start_date,
+        started_at: s.started_at,
+        ended_at: s.ended_at,
+        total_working_seconds: workSec,
+      });
     }
   }
 
@@ -85,6 +104,16 @@ export async function GET() {
   const totalParticipants = sorted.length;
   const gapToNextSeconds = rankIdx > 0 ? Math.max(0, sorted[rankIdx - 1][1] - myWeekSeconds) : 0;
 
+  const streakSet = new Set((myStreakRows ?? []).map((row) => row.ist_start_date).filter(Boolean));
+  const streakDays = computeStreakDays(streakSet, todayIST);
+  const badges = computeStudyBadges({
+    streakDays,
+    weekWorkingSeconds: myWeekSeconds,
+    daysAttendedInWeek: myWeekDays.size,
+    rank: myRank,
+    weekSessions: myWeekSessions,
+  });
+
   return NextResponse.json({
     ok: true,
     studentName,
@@ -94,5 +123,7 @@ export async function GET() {
     rank: myRank,
     totalStudents: totalParticipants,
     gapToNextSeconds,
+    streakDays,
+    badges,
   });
 }

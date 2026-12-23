@@ -4,6 +4,14 @@ import React, { useEffect, useState } from "react";
 import { Clock, Flame, Trophy } from "lucide-react";
 import { formatDurationCompact } from "@/lib/time";
 
+type StudyBadge = {
+  id: string;
+  symbol: string;
+  label: string;
+  hint: string;
+  tone: "amber" | "orange" | "indigo" | "emerald" | "violet" | "sky";
+};
+
 type RankStats = {
   studentName: string;
   rollNumber: string;
@@ -12,6 +20,17 @@ type RankStats = {
   rank: number;
   totalStudents: number;
   gapToNextSeconds: number;
+  streakDays?: number;
+  badges?: StudyBadge[];
+};
+
+const BADGE_TONE_CLASSES: Record<StudyBadge["tone"], string> = {
+  amber: "border-amber-200 bg-amber-100/80 text-amber-900",
+  orange: "border-orange-200 bg-orange-100/80 text-orange-900",
+  indigo: "border-indigo-200 bg-indigo-100/80 text-indigo-900",
+  emerald: "border-emerald-200 bg-emerald-100/80 text-emerald-900",
+  violet: "border-violet-200 bg-violet-100/80 text-violet-900",
+  sky: "border-sky-200 bg-sky-100/80 text-sky-900",
 };
 
 export function ExitRankCard() {
@@ -28,11 +47,22 @@ export function ExitRankCard() {
 
   if (!stats) return null;
 
+  const badges = stats.badges ?? [];
+  const streak = stats.streakDays ?? 0;
+
   return (
     <div className="mt-5 space-y-3 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/60 p-4 text-center">
-      <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-3 py-1 text-[11px] font-extrabold text-white shadow-sm">
-        <Trophy className="h-3.5 w-3.5" />
-        Rank #{stats.rank} of {stats.totalStudents} This Week
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-3 py-1 text-[11px] font-extrabold text-white shadow-sm">
+          <Trophy className="h-3.5 w-3.5" />
+          Rank #{stats.rank} of {stats.totalStudents} This Week
+        </div>
+        {streak >= 2 && (
+          <div className="inline-flex items-center gap-1 rounded-full border border-orange-300 bg-orange-100 px-2.5 py-1 text-[11px] font-bold text-orange-800 shadow-sm">
+            <span aria-hidden="true">{"\uD83D\uDD25"}</span>
+            {streak}-day streak
+          </div>
+        )}
       </div>
 
       {stats.studentName && (
@@ -60,9 +90,24 @@ export function ExitRankCard() {
         </div>
       </div>
 
+      {badges.length > 0 && (
+        <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+          {badges.map((b) => (
+            <span
+              key={b.id}
+              title={b.hint}
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${BADGE_TONE_CLASSES[b.tone]}`}
+            >
+              <span aria-hidden="true">{b.symbol}</span>
+              {b.label}
+            </span>
+          ))}
+        </div>
+      )}
+
       <p className="text-[11px] font-medium text-amber-900/80">
         {stats.rank === 1
-          ? "You're leading the library this week — keep it up!"
+          ? "You're leading the library this week \u2014 keep it up!"
           : `Only ${formatDurationCompact(stats.gapToNextSeconds)} behind #${stats.rank - 1}!`}
       </p>
     </div>

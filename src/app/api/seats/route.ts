@@ -9,7 +9,7 @@ export async function GET() {
     const { data, error } = await service
       .from("seats")
       .select(
-        "id, seat_number, display_order, status, current_occupant_name, current_occupant_roll, current_session_started_at, current_break_started_at"
+        "id, seat_number, display_order, status, current_session_started_at, current_break_started_at"
       )
       .order("display_order", { ascending: true })
       .order("seat_number", { ascending: true });
@@ -21,8 +21,14 @@ export async function GET() {
       );
     }
 
+    const sanitizedSeats = (data ?? []).map((seat) => ({
+      ...seat,
+      current_occupant_name: null,
+      current_occupant_roll: null,
+    }));
+
     return NextResponse.json({
-      seats: data ?? [],
+      seats: sanitizedSeats,
       serverNow: new Date().toISOString(),
     });
   } catch {
