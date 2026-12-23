@@ -83,3 +83,34 @@
 .animate-taksh-out {
   animation: takshOverlayOut 0.5s 1.65s ease-out forwards;
 }
+@keyframes vnl-marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes vnl-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+@keyframes vnl-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes vnl-steam {
+  0% { transform: translateY(4px); opacity: 0; }
+  45% { opacity: 0.85; }
+  100% { transform: translateY(-8px); opacity: 0; }
+}
+@keyframes vnl-drift {
+  0% { transform: translateX(-6%); }
+  50% { transform: translateX(6%); }
+  100% { transform: translateX(-6%); }
+}
+.vnl-animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: vnl-marquee 24s linear infinite;
+}
+.vnl-animate-twinkle { animation: vnl-twinkle 3.4s ease-in-out infinite; }
+.vnl-animate-float { animation: vnl-float 4.5s ease-in-out infinite; }
+.vnl-animate-steam { animation: vnl-steam 2.4s ease-in-out infinite; }
+.vnl-animate-drift { animation: vnl-drift 18s ease-in-out infinite; }

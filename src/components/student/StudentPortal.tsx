@@ -23,6 +23,8 @@ import {
 } from "@/lib/time";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type { SeatRecord, SessionRecord } from "@/types/database";
+import { DailyFocusQuote, StudentAmbientShell, StudyModeGraphic } from "@/components/student/AmbientStudentTheme";
+import { AmbientSessionHero } from "@/components/student/AmbientSessionHero";
 
 type ScreenMode = "LOADING" | "SEAT_GRID" | "ACTIVE_SESSION" | "SUMMARY";
 
@@ -456,7 +458,7 @@ export function StudentPortal({
   }, [seats]);
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-4xl flex-col px-4 py-6">
+    <StudentAmbientShell libraryName={libraryName}>
       {splashPhase !== "DONE" && (
         <div
           className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white transition-all duration-700 ease-out ${
@@ -669,62 +671,17 @@ export function StudentPortal({
             </div>
           </div>
 
-          <section
-            className={`rounded-2xl border-2 p-6 text-center shadow-sm ${
-              activeSession.status === "ON_BREAK"
-                ? liveDurations.isBreakOverdue
-                  ? "border-red-500 bg-red-50"
-                  : "border-amber-400 bg-amber-50"
-                : "border-emerald-500 bg-emerald-50"
-            }`}
-          >
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-600">
-              {activeSession.status === "ON_BREAK"
-                ? "Working Stopwatch (Paused)"
-                : "Active Working Time"}
-            </p>
-            <div className="mt-2 font-mono text-5xl font-bold tracking-tight text-slate-900 sm:text-6xl">
-              {formatStopwatch(liveDurations.workingSeconds)}
-            </div>
+          <StudyModeGraphic isBreak={activeSession.status === "ON_BREAK"} />
 
-            {activeSession.status === "ON_BREAK" && (
-              <div className="mt-5 rounded-xl border border-amber-300 bg-white p-4">
-                {liveDurations.isBreakOverdue ? (
-                  <div className="text-red-700">
-                    <p className="text-sm font-bold uppercase">
-                      Overdue Break — Exceeded 45 Minutes
-                    </p>
-                    <p className="mt-1 font-mono text-2xl font-bold">
-                      +
-                      {formatStopwatch(
-                        liveDurations.currentBreakElapsedSeconds -
-                          BREAK_LIMIT_SECONDS,
-                      )}{" "}
-                      over limit
-                    </p>
-                    <p className="mt-1 text-xs text-red-600">
-                      The administrator has been alerted. Please return to your
-                      seat immediately.
-                    </p>
-                  </div>
-                ) : (
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-amber-800">
-                      Away:{" "}
-                      {formatStopwatch(
-                        liveDurations.currentBreakElapsedSeconds,
-                      )}{" "}
-                      • Remaining (45m limit)
-                    </p>
-                    <p className="mt-1 font-mono text-3xl font-bold text-amber-700">
-                      {formatStopwatch(liveDurations.breakRemainingSeconds)}
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
-          </section>
+          <AmbientSessionHero
+            isBreak={activeSession.status === "ON_BREAK"}
+            workingSeconds={liveDurations.workingSeconds}
+            breakElapsedSeconds={liveDurations.currentBreakElapsedSeconds}
+            breakRemainingSeconds={liveDurations.breakRemainingSeconds}
+            isBreakOverdue={liveDurations.isBreakOverdue}
+          />
 
+          <DailyFocusQuote />
           <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {activeSession.status === "WORKING" ? (
               <button
@@ -1106,6 +1063,6 @@ export function StudentPortal({
           </div>
         </div>
       )}
-    </div>
+    </StudentAmbientShell>
   );
 }
