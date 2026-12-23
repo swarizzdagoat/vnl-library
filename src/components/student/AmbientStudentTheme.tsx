@@ -84,7 +84,7 @@ function SceneryLayer({ phase, dark }: { phase: TimePhase; dark: boolean }) {
 
   if (phase === "night" || (dark && phase !== "evening")) {
     return (
-      <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         {stars.map((s, i) => (
           <span
             key={i}
@@ -111,7 +111,7 @@ function SceneryLayer({ phase, dark }: { phase: TimePhase; dark: boolean }) {
         </div>
         {/* Subtle bottom hills */}
         <svg
-          className="absolute bottom-0 left-0 h-32 w-full opacity-25"
+          className="absolute bottom-0 left-0 h-20 w-full opacity-[0.12]"
           viewBox="0 0 1440 160"
           preserveAspectRatio="none"
         >
@@ -124,7 +124,7 @@ function SceneryLayer({ phase, dark }: { phase: TimePhase; dark: boolean }) {
 
   if (phase === "evening") {
     return (
-      <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         <div
           className="vnl-animate-float absolute bottom-20 left-1/2 h-44 w-44 -translate-x-1/2 rounded-full blur-2xl"
           style={{
@@ -134,7 +134,7 @@ function SceneryLayer({ phase, dark }: { phase: TimePhase; dark: boolean }) {
           }}
         />
         <svg
-          className="absolute bottom-0 left-0 h-36 w-full opacity-35"
+          className="absolute bottom-0 left-0 h-20 w-full opacity-[0.15]"
           viewBox="0 0 1440 160"
           preserveAspectRatio="none"
         >
@@ -146,7 +146,7 @@ function SceneryLayer({ phase, dark }: { phase: TimePhase; dark: boolean }) {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
       {/* Sun glow */}
       <div
         className="vnl-animate-float absolute right-[12%] top-[9%] h-24 w-24 rounded-full"
@@ -254,7 +254,7 @@ export function StudentAmbientShell({
 
   return (
     <div
-      className={`relative min-h-screen w-full overflow-x-hidden bg-gradient-to-b ${bgGradient} text-slate-900 transition-colors duration-700 dark:text-white`}
+      className={`relative isolate min-h-screen w-full overflow-x-hidden bg-gradient-to-b ${bgGradient} text-slate-900 transition-colors duration-700 dark:text-white`}
     >
       <SceneryLayer phase={phase} dark={dark} />
 
@@ -295,7 +295,7 @@ export function StudentAmbientShell({
       </header>
 
       {/* Full-width fluid content area */}
-      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col px-4 py-6">
+      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col px-4 py-6 pb-28">
         {children}
       </div>
     </div>

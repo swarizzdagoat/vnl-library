@@ -213,7 +213,7 @@ export function QrSeatGate({
           <img
             src="/mvpm-logo.png"
             alt="MVPM Logo"
-            className="mb-2 h-10 w-auto rounded-lg bg-white/90 px-2 py-1 object-contain shadow-sm"
+            className="mb-2 h-12 w-auto rounded-xl bg-white px-3.5 py-2 object-contain shadow-md"
           />
           <h1 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
             {libraryName}
