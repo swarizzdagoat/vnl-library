@@ -304,15 +304,13 @@ export function StudentAmbientShell({
       <SceneryLayer phase={phase} dark={dark} />
 
       <header className="relative z-10 w-full border-b border-slate-900/10 bg-white/40 backdrop-blur-md dark:border-white/10 dark:bg-slate-950/35">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <span className="text-sm font-extrabold uppercase tracking-[0.14em] text-slate-900 dark:text-white">
-              {libraryName}
-            </span>
-          </div>
+        <div className="flex w-full items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <span className="min-w-0 truncate text-sm font-extrabold uppercase tracking-[0.14em] text-slate-900 dark:text-white">
+            {libraryName}
+          </span>
 
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+          <div className="flex shrink-0 items-center gap-2.5">
+            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
               Live
             </span>
@@ -320,7 +318,7 @@ export function StudentAmbientShell({
               type="button"
               onClick={toggle}
               aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-900/15 bg-white/70 text-slate-800 shadow-sm transition hover:scale-105 dark:border-white/20 dark:bg-white/10 dark:text-amber-200"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-900/15 bg-white/70 text-slate-800 shadow-sm transition hover:scale-105 dark:border-white/20 dark:bg-white/10 dark:text-amber-200"
             >
               {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
