@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
-type TimePhase = "morning" | "afternoon" | "evening" | "night";
+type TimePhase = "dawn" | "morning" | "afternoon" | "evening" | "night";
 
 function getISTHour(): number {
   const ist = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
@@ -11,7 +11,8 @@ function getISTHour(): number {
 }
 
 function getTimePhase(hour: number): TimePhase {
-  if (hour >= 5 && hour < 11) return "morning";
+  if (hour >= 5 && hour < 7) return "dawn";
+  if (hour >= 7 && hour < 11) return "morning";
   if (hour >= 11 && hour < 17) return "afternoon";
   if (hour >= 17 && hour < 20) return "evening";
   return "night";
@@ -82,7 +83,46 @@ function SceneryLayer({ phase, dark }: { phase: TimePhase; dark: boolean }) {
     []
   );
 
-  if (phase === "night" || (dark && phase !== "evening")) {
+  // DAWN (5:00 - 6:59 AM IST): low sunrise glow on horizon + soft stars fading out
+  if (phase === "dawn") {
+    return (
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+        {stars.slice(0, 5).map((s, i) => (
+          <span
+            key={i}
+            className="vnl-animate-twinkle absolute rounded-full bg-amber-100/55"
+            style={{
+              top: s.top,
+              left: s.left,
+              width: s.size,
+              height: s.size,
+              animationDelay: s.delay,
+            }}
+          />
+        ))}
+        {/* Low rising sun glow along horizon */}
+        <div
+          className="vnl-animate-float absolute bottom-8 left-1/2 h-52 w-52 -translate-x-1/2 rounded-full blur-2xl"
+          style={{
+            background: dark
+              ? "radial-gradient(circle, rgba(253,186,116,0.5), rgba(244,114,182,0.18), transparent 72%)"
+              : "radial-gradient(circle, rgba(254,240,138,0.75), rgba(251,146,60,0.32), transparent 72%)",
+          }}
+        />
+        <div className="vnl-animate-drift absolute left-[12%] top-[24%] h-7 w-28 rounded-full bg-rose-100/35 blur-[1px]" />
+        <svg
+          className="absolute bottom-0 left-0 h-20 w-full opacity-[0.14]"
+          viewBox="0 0 1440 160"
+          preserveAspectRatio="none"
+        >
+          <path d="M0,120 Q360,55 720,105 T1440,85 L1440,160 L0,160 Z" fill={dark ? "#312e81" : "#fb923c"} />
+        </svg>
+      </div>
+    );
+  }
+
+  // NIGHT (8:00 PM - 4:59 AM IST) or Dark Mode during Afternoon
+  if (phase === "night" || (dark && phase === "afternoon")) {
     return (
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         {stars.map((s, i) => (
@@ -99,7 +139,6 @@ function SceneryLayer({ phase, dark }: { phase: TimePhase; dark: boolean }) {
             }}
           />
         ))}
-        {/* Crescent moon */}
         <div className="vnl-animate-float absolute right-[10%] top-[10%] opacity-80">
           <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
             <path
@@ -109,7 +148,6 @@ function SceneryLayer({ phase, dark }: { phase: TimePhase; dark: boolean }) {
             />
           </svg>
         </div>
-        {/* Subtle bottom hills */}
         <svg
           className="absolute bottom-0 left-0 h-20 w-full opacity-[0.12]"
           viewBox="0 0 1440 160"
@@ -122,11 +160,12 @@ function SceneryLayer({ phase, dark }: { phase: TimePhase; dark: boolean }) {
     );
   }
 
+  // EVENING (5:00 - 7:59 PM IST): golden-hour sunset
   if (phase === "evening") {
     return (
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         <div
-          className="vnl-animate-float absolute bottom-20 left-1/2 h-44 w-44 -translate-x-1/2 rounded-full blur-2xl"
+          className="vnl-animate-float absolute bottom-14 left-1/2 h-44 w-44 -translate-x-1/2 rounded-full blur-2xl"
           style={{
             background: dark
               ? "radial-gradient(circle, rgba(251,146,60,0.45), rgba(236,72,153,0.12), transparent 70%)"
@@ -145,27 +184,31 @@ function SceneryLayer({ phase, dark }: { phase: TimePhase; dark: boolean }) {
     );
   }
 
+  // BRIGHT MORNING (7:00 - 10:59 AM IST) & DAYTIME AFTERNOON
   return (
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-      {/* Sun glow */}
       <div
         className="vnl-animate-float absolute right-[12%] top-[9%] h-24 w-24 rounded-full"
         style={{
           background:
             phase === "morning"
-              ? "radial-gradient(circle, #fef08a 25%, rgba(253,186,116,0.45) 55%, transparent 75%)"
+              ? dark
+                ? "radial-gradient(circle, rgba(254,240,138,0.65) 20%, rgba(253,186,116,0.28) 55%, transparent 75%)"
+                : "radial-gradient(circle, #fef08a 25%, rgba(253,186,116,0.45) 55%, transparent 75%)"
               : "radial-gradient(circle, #fde047 25%, rgba(254,240,138,0.35) 55%, transparent 75%)",
         }}
       />
-      {/* Drifting soft clouds */}
-      <div className="vnl-animate-drift absolute left-[8%] top-[16%] h-9 w-32 rounded-full bg-white/45 blur-[1px]" />
-      <div className="vnl-animate-drift absolute right-[18%] top-[28%] h-7 w-24 rounded-full bg-white/35 blur-[1px]" style={{ animationDelay: "4s" }} />
+      <div className="vnl-animate-drift absolute left-[8%] top-[16%] h-9 w-32 rounded-full bg-white/40 blur-[1px]" />
+      <div
+        className="vnl-animate-drift absolute right-[18%] top-[28%] h-7 w-24 rounded-full bg-white/30 blur-[1px]"
+        style={{ animationDelay: "4s" }}
+      />
       <svg
-        className="absolute bottom-0 left-0 h-28 w-full opacity-20"
+        className="absolute bottom-0 left-0 h-20 w-full opacity-[0.12]"
         viewBox="0 0 1440 160"
         preserveAspectRatio="none"
       >
-        <path d="M0,125 Q400,65 820,110 T1440,95 L1440,160 L0,160 Z" fill={phase === "morning" ? "#fb923c" : "#0284c7"} />
+        <path d="M0,125 Q400,65 820,110 T1440,95 L1440,160 L0,160 Z" fill={phase === "morning" ? "#38bdf8" : "#0284c7"} />
       </svg>
     </div>
   );
@@ -241,12 +284,14 @@ export function StudentAmbientShell({
 
   const bgGradient = useMemo(() => {
     if (dark) {
-      if (phase === "morning") return "from-[#1a1f3c] via-[#2b2442] to-[#111827]";
+      if (phase === "dawn") return "from-[#1e1b3a] via-[#4a2b49] to-[#2e1e36]";
+      if (phase === "morning") return "from-[#0f2942] via-[#1a3a5c] to-[#112233]";
       if (phase === "afternoon") return "from-[#0f2238] via-[#132f4c] to-[#0b1220]";
       if (phase === "evening") return "from-[#1c1635] via-[#3a2042] to-[#111322]";
       return "from-[#0b1026] via-[#131a3a] to-[#090d1f]";
     }
-    if (phase === "morning") return "from-[#dbeafe] via-[#fef3c7] to-[#fed7aa]";
+    if (phase === "dawn") return "from-[#c7d2fe] via-[#fbcfe8] to-[#fed7aa]";
+    if (phase === "morning") return "from-[#bae6fd] via-[#e0f2fe] to-[#fef9c3]";
     if (phase === "afternoon") return "from-[#e0f2fe] via-[#f0f9ff] to-[#fefce8]";
     if (phase === "evening") return "from-[#fed7aa] via-[#fbcfe8] to-[#c7d2fe]";
     return "from-[#e2e8f0] via-[#cbd5e1] to-[#e0e7ff]";
@@ -258,11 +303,10 @@ export function StudentAmbientShell({
     >
       <SceneryLayer phase={phase} dark={dark} />
 
-      {/* Top full-width bar */}
       <header className="relative z-10 w-full border-b border-slate-900/10 bg-white/40 backdrop-blur-md dark:border-white/10 dark:bg-slate-950/35">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <span className="text-sm font-extrabold tracking-[0.14em] uppercase text-slate-900 dark:text-white">
+            <span className="text-sm font-extrabold uppercase tracking-[0.14em] text-slate-900 dark:text-white">
               {libraryName}
             </span>
           </div>
@@ -283,7 +327,6 @@ export function StudentAmbientShell({
           </div>
         </div>
 
-        {/* Scrolling ticker strip */}
         <div className="overflow-hidden border-t border-slate-900/5 py-1.5 text-[10px] font-bold uppercase tracking-[0.22em] text-amber-700/80 dark:border-white/5 dark:text-amber-300/85">
           <div className="vnl-animate-marquee">
             <span className="mx-6">• Work in Progress • Silence Builds Success • Stay Focused</span>
@@ -294,7 +337,6 @@ export function StudentAmbientShell({
         </div>
       </header>
 
-      {/* Full-width fluid content area */}
       <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col px-4 py-6 pb-28">
         {children}
       </div>
