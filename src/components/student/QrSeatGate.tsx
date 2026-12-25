@@ -207,7 +207,7 @@ export function QrSeatGate({
   }
 
   return (
-    <StudentAmbientShell libraryName={libraryName}>
+    <div className="w-full py-4">
       <div className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center">
         <div className="mb-6 flex flex-col items-center text-center">
           <img
@@ -395,6 +395,6 @@ export function QrSeatGate({
       
     </div>
           <p className="mx-auto mt-4 w-full max-w-lg pr-1 text-right text-[11px] font-medium tracking-[0.14em] text-slate-500/80 dark:text-slate-300/60">-swarizz</p>
-    </StudentAmbientShell>
+    </div>
   );
 }
